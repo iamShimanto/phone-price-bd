@@ -1,0 +1,84 @@
+{{define "content"}}
+{{with .Data}}
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Mobile prices in Bangladesh · Updated daily</p>
+    <h1>Every phone price.<br><span>Verified, not guessed.</span></h1>
+    <p class="hero-sub">Official and unofficial prices for <strong>{{formatNum .Counts.LiveModels}} live models</strong> across <strong>{{formatNum .Counts.Brands}} brands</strong> — each one traced to its source. When a price is not verified, we say so.</p>
+    <form class="hero-search" action="/search" method="get" role="search">
+      <input type="search" name="q" placeholder="Search a phone or brand — e.g. Galaxy A56, Redmi Note 14…" aria-label="Search phones" autocomplete="off">
+      <button type="submit">Search</button>
+    </form>
+    <div class="hero-stats">
+      <div class="stat"><strong>{{formatNum .Counts.LiveModels}}</strong><span>Live models</span></div>
+      <div class="stat"><strong>{{formatNum .Counts.LivePriced}}</strong><span>With verified price</span></div>
+      <div class="stat"><strong>{{formatNum .Counts.VariantRows}}</strong><span>Variant prices</span></div>
+      <div class="stat"><strong>{{formatNum .Counts.Brands}}</strong><span>Brands</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="section-head">
+    <h2>Browse by budget</h2>
+    <a class="link-more" href="/budget/under-20000">See all lists →</a>
+  </div>
+  <div class="chip-grid">
+    <a class="chip-card" href="/budget/under-15000"><strong>Under ৳15,000</strong><span>Best budget phones</span></a>
+    <a class="chip-card" href="/budget/under-20000"><strong>Under ৳20,000</strong><span>Best value picks</span></a>
+    <a class="chip-card" href="/budget/under-30000"><strong>Under ৳30,000</strong><span>Mid-range favourites</span></a>
+    <a class="chip-card" href="/budget/under-50000"><strong>Under ৳50,000</strong><span>Premium mid-range</span></a>
+    <a class="chip-card" href="/budget/best-camera"><strong>Best camera</strong><span>Top camera phones</span></a>
+    <a class="chip-card" href="/budget/best-battery"><strong>Best battery</strong><span>Longest lasting phones</span></a>
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="section-head">
+    <h2>Latest phones</h2>
+    <a class="link-more" href="/brands">All brands →</a>
+  </div>
+  {{if .Latest}}
+  <div class="card-grid">
+    {{range .Latest}}{{template "model-card" .}}{{end}}
+  </div>
+  {{else}}
+  <p class="empty">No live phones yet — check back soon.</p>
+  {{end}}
+</section>
+
+{{if .Drops}}
+<section class="wrap section">
+  <div class="section-head">
+    <h2>Recently updated prices</h2>
+  </div>
+  <div class="card-grid">
+    {{range .Drops}}{{template "model-card" .}}{{end}}
+  </div>
+</section>
+{{end}}
+
+<section class="wrap section">
+  <div class="section-head">
+    <h2>Shop by brand</h2>
+    <a class="link-more" href="/brands">All brands →</a>
+  </div>
+  <div class="brand-grid">
+    {{range .Brands}}
+    <a class="brand-card" href="/brand/{{.Slug}}">
+      <strong>{{.Name}}</strong>
+      <span>{{formatNum .Live}} live · {{formatNum .Count}} models</span>
+    </a>
+    {{end}}
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="trust-band">
+    <div><strong>Verified sources</strong><span>Every price links to where it was checked.</span></div>
+    <div><strong>No invented prices</strong><span>NULL means “not verified” — we never estimate.</span></div>
+    <div><strong>Price history</strong><span>See how a price moved before you buy.</span></div>
+  </div>
+</section>
+{{end}}
+{{end}}

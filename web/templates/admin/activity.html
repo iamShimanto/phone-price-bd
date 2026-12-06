@@ -1,0 +1,29 @@
+{{define "content"}}
+<h1>Activity log</h1>
+<p class="lede">{{formatNum .Data.Total}} recorded actions, newest first.</p>
+
+<div class="admin-panel">
+  {{if .Data.Rows}}
+  <table class="admin-table">
+    <thead><tr><th>When</th><th>User</th><th>Action</th><th>Detail</th></tr></thead>
+    <tbody>
+      {{range .Data.Rows}}
+      <tr>
+        <td>{{.CreatedAt.Format "02 Jan 2006 15:04"}}</td>
+        <td>{{if .Username}}{{.Username}}{{else}}—{{end}}</td>
+        <td>{{.Action}}</td>
+        <td>{{.Detail}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  <div class="pager">
+    {{if gt .Data.Page 1}}<a href="/admin/activity?page={{sub .Data.Page 1}}">← Previous</a>{{end}}
+    <span>Page {{.Data.Page}} of {{.Data.Pages}}</span>
+    {{if lt .Data.Page .Data.Pages}}<a href="/admin/activity?page={{add .Data.Page 1}}">Next →</a>{{end}}
+  </div>
+  {{else}}
+  <p class="muted">No activity recorded yet.</p>
+  {{end}}
+</div>
+{{end}}

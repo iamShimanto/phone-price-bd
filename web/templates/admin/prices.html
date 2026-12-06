@@ -1,0 +1,62 @@
+{{define "content"}}
+<h1>Prices</h1>
+<p class="lede">Record new prices and review the latest price history. History is append-only — a new price never changes an old one.</p>
+
+{{if .Data.Error}}<p class="form-error">{{.Data.Error}}</p>{{end}}
+
+<div class="admin-panel">
+  <h2>Record a price</h2>
+  <form class="admin-form" method="post" action="/admin/prices/record">
+    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+    <div class="row">
+      <div>
+        <label for="model_slug">Model slug</label>
+        <input type="text" id="model_slug" name="model_slug" placeholder="e.g. samsung-galaxy-a56-5g" required>
+      </div>
+      <div>
+        <label for="variant">Variant</label>
+        <input type="text" id="variant" name="variant" placeholder="e.g. 8GB + 128GB" required>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="official">Official price (৳)</label>
+        <input type="number" id="official" name="official" min="1" step="1" placeholder="Leave blank if not verified">
+      </div>
+      <div>
+        <label for="unofficial">Unofficial price (৳)</label>
+        <input type="number" id="unofficial" name="unofficial" min="1" step="1" placeholder="Leave blank if not verified">
+      </div>
+    </div>
+    <label for="source_url">Source URL</label>
+    <input type="text" id="source_url" name="source_url" placeholder="Where this price was verified">
+    <p class="form-note">At least one price is required. Blank prices stay blank (not verified) — never enter a guessed price.</p>
+    <div class="actions">
+      <button class="btn" type="submit">Record price</button>
+    </div>
+  </form>
+</div>
+
+<div class="admin-panel">
+  <h2>Latest price records</h2>
+  {{if .Data.History}}
+  <table class="admin-table">
+    <thead><tr><th>Recorded</th><th>Model</th><th>Variant</th><th>Official</th><th>Unofficial</th><th>Source</th></tr></thead>
+    <tbody>
+      {{range .Data.History}}
+      <tr>
+        <td>{{formatDate .RecordedAt}}</td>
+        <td><a href="/admin/prices/{{.ModelSlug}}">{{.Brand}} {{.ModelName}}</a></td>
+        <td>{{.Variant}}</td>
+        <td class="num">{{formatBDT .Official}}</td>
+        <td class="num">{{formatBDT .Unofficial}}</td>
+        <td>{{if .Source}}<a href="{{.Source}}">source</a>{{else}}—{{end}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">No prices recorded yet.</p>
+  {{end}}
+</div>
+{{end}}

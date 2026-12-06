@@ -1,0 +1,26 @@
+{{define "content"}}
+{{with .Data}}
+<section class="wrap page-head">
+  <p class="eyebrow"><a href="/brands">All brands</a></p>
+  <h1>{{.Brand.Name}} phones price in Bangladesh</h1>
+  <p class="page-sub">{{formatNum .Brand.Live}} live models · {{formatNum .Brand.Count}} models in total · {{formatNum .Total}} shown here</p>
+</section>
+
+<section class="wrap section">
+  {{if .Models}}
+  <div class="card-grid">
+    {{range .Models}}{{template "model-card" .}}{{end}}
+  </div>
+  {{if gt .Pages 1}}
+  <nav class="pagination" aria-label="Pages">
+    {{if gt .Page 1}}<a class="btn btn-ghost" href="/brand/{{.Brand.Slug}}?page={{sub .Page 1}}">← Previous</a>{{end}}
+    <span>Page {{.Page}} of {{.Pages}}</span>
+    {{if lt .Page .Pages}}<a class="btn btn-ghost" href="/brand/{{.Brand.Slug}}?page={{add .Page 1}}">Next →</a>{{end}}
+  </nav>
+  {{end}}
+  {{else}}
+  <p class="empty">No phones listed for {{.Brand.Name}} yet.</p>
+  {{end}}
+</section>
+{{end}}
+{{end}}

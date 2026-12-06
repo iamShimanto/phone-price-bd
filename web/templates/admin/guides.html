@@ -1,0 +1,28 @@
+{{define "content"}}
+<h1>Guides</h1>
+<p class="lede">Buying guides. Only published guides appear on the public site — drafts stay hidden.</p>
+
+{{if .Data.Error}}<p class="form-error">{{.Data.Error}}</p>{{end}}
+
+<div class="admin-panel">
+  <a class="btn" href="/admin/guides/new/edit">New guide</a>
+  {{if .Data.Guides}}
+  <table class="admin-table" style="margin-top:16px;">
+    <thead><tr><th>Title</th><th>Slug</th><th>Status</th><th>Views</th><th></th></tr></thead>
+    <tbody>
+      {{range .Data.Guides}}
+      <tr>
+        <td>{{.Title}}</td>
+        <td>{{.Slug}}</td>
+        <td><span class="status-pill {{if eq .Status "published"}}{{else}}upcoming{{end}}">{{.Status}}</span></td>
+        <td class="num">{{.Views}}</td>
+        <td><a href="/admin/guides/{{.Slug}}/edit">Edit</a>{{if eq .Status "published"}} · <a href="/guide/{{.Slug}}">View</a>{{end}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted" style="margin-top:16px;">No guides yet. Write the first one.</p>
+  {{end}}
+</div>
+{{end}}

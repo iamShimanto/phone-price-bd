@@ -1,0 +1,57 @@
+{{define "content"}}
+<h1>Dashboard</h1>
+<p class="lede">Site overview and the price-check queue.</p>
+
+<div class="admin-cards">
+  <div class="admin-card"><div class="num">{{formatNum .Data.Counts.TotalModels}}</div><div class="label">Total models</div></div>
+  <div class="admin-card"><div class="num">{{formatNum .Data.Counts.LiveModels}}</div><div class="label">Live models</div></div>
+  <div class="admin-card"><div class="num">{{formatNum .Data.Counts.LivePriced}}</div><div class="label">Live models with a verified price</div></div>
+  <div class="admin-card"><div class="num">{{formatNum .Data.Counts.Stale7d}}</div><div class="label">Unchecked for 7+ days</div></div>
+  <div class="admin-card"><div class="num">{{formatNum .Data.Counts.PriceChanges24}}</div><div class="label">Price changes (24h)</div></div>
+  <div class="admin-card"><div class="num">{{formatNum .Data.Counts.Brands}}</div><div class="label">Brands</div></div>
+</div>
+
+<div class="admin-panel">
+  <h2>Needs checking — unchecked for 7+ days</h2>
+  {{if .Data.Stale}}
+  <table class="admin-table">
+    <thead><tr><th>Model</th><th>Brand</th><th>Official</th><th>Unofficial</th><th>Last checked</th><th></th></tr></thead>
+    <tbody>
+      {{range .Data.Stale}}
+      <tr>
+        <td><a href="/phone/{{.Slug}}">{{.Name}}</a></td>
+        <td>{{.Brand}}</td>
+        <td class="num">{{formatBDT .Official}}</td>
+        <td class="num">{{formatBDT .Unofficial}}</td>
+        <td>{{formatDate .CheckedAt}}</td>
+        <td><a href="/admin/models/{{.Slug}}/edit">Edit</a></td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">Nothing is stale — every live model was checked in the last 7 days.</p>
+  {{end}}
+</div>
+
+<div class="admin-panel">
+  <h2>Recent activity</h2>
+  {{if .Data.Activity}}
+  <table class="admin-table">
+    <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead>
+    <tbody>
+      {{range .Data.Activity}}
+      <tr>
+        <td>{{formatDate .CreatedAt}}</td>
+        <td>{{if .Username}}{{.Username}}{{else}}—{{end}}</td>
+        <td>{{.Action}}</td>
+        <td>{{.Detail}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">No activity recorded yet.</p>
+  {{end}}
+</div>
+{{end}}

@@ -1,0 +1,63 @@
+{{define "content"}}
+{{with .Data}}
+<section class="wrap page-head">
+  <h1>{{.Title}}</h1>
+</section>
+<section class="wrap section static-body">
+  {{if eq .Key "about"}}
+  <p>ByteFlyo Shop tracks official and unofficial mobile phone prices in Bangladesh — one phone at a time, each price traced to the source where it was checked, and dated.</p>
+  <h2>What we do</h2>
+  <ul>
+    <li><strong>Verify, don’t estimate.</strong> A price is published only after it has been checked against a listed source. If a price is not verified, the page says “Price on request” — it is never filled in with a guess.</li>
+    <li><strong>Show both markets.</strong> Official (warranty) and unofficial (grey-market) prices are shown side by side, so you can see what the warranty is worth.</li>
+    <li><strong>Keep history.</strong> Every price change is recorded, so you can see whether today’s price is a deal or a spike.</li>
+    <li><strong>Keep it simple.</strong> Key specifications only — chipset, display, battery, camera. No invented pros and cons, no paid rankings.</li>
+  </ul>
+  <h2>What we never do</h2>
+  <ul>
+    <li>We never invent a price or a specification.</li>
+    <li>We never take payment to rank a phone higher.</li>
+    <li>We never publish a price without a source you can open.</li>
+  </ul>
+  <h2>Prices change</h2>
+  <p>Phone prices in Bangladesh move with the dollar, import duty and stock. The price on a page is the latest verified price — always confirm with the seller before you pay.</p>
+  {{else if eq .Key "contact"}}
+  <p>Found a wrong price, a missing phone, or a broken source link? The fastest way to get it fixed is through the phone’s own page.</p>
+  <h2>Report a wrong price</h2>
+  <ol>
+    <li>Open the phone’s page on this site.</li>
+    <li>Follow its <strong>source link</strong> and note the price you see there.</li>
+    <li>Send us the phone name, the price you found, and the source link — use the contact details on the site’s footer pages once published, or reach the team through the channels listed on the homepage.</li>
+  </ol>
+  <h2>Request a phone</h2>
+  <p>If a phone is missing from the catalogue, send its brand and model name. It will be added once its price can be verified from a source.</p>
+  <h2>Business enquiries</h2>
+  <p>For advertising or data enquiries, include “Business” in your subject line so the message reaches the right inbox.</p>
+  {{else if eq .Key "privacy"}}
+  <p>ByteFlyo Shop is a price catalogue. We collect almost nothing about you.</p>
+  <h2>What we collect</h2>
+  <ul>
+    <li><strong>Launch alerts:</strong> only a count — how many people asked to be notified about an upcoming phone. No name, no email, no phone number is stored for alerts.</li>
+    <li><strong>Server logs:</strong> standard web-server logs (pages requested, time, approximate location from IP) kept briefly for security and to measure traffic.</li>
+    <li><strong>Theme preference:</strong> your light/dark choice is stored in your own browser only, never sent to us.</li>
+  </ul>
+  <h2>What we do not collect</h2>
+  <ul>
+    <li>No accounts, no sign-ups, no passwords.</li>
+    <li>No payment details — we sell nothing.</li>
+    <li>No advertising profiles and no cross-site tracking.</li>
+  </ul>
+  <h2>Cookies</h2>
+  <p>The site sets one cookie, and only for administrators who sign in to manage prices. Visitors browsing prices get no cookies.</p>
+  <h2>Contact</h2>
+  <p>Questions about this policy can be sent through the contact page.</p>
+  {{else if eq .Key "notfound"}}
+  <p>The page you asked for does not exist — it may have been moved, or the address may be mistyped.</p>
+  <p><a class="btn" href="/">Back to the homepage</a></p>
+  {{else if eq .Key "error"}}
+  <p>Something went wrong on our side. The price data is safe — please try again in a moment.</p>
+  <p><a class="btn" href="/">Back to the homepage</a></p>
+  {{end}}
+</section>
+{{end}}
+{{end}}

@@ -1,0 +1,100 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<meta name="description" content="{{.Description}}">
+<link rel="canonical" href="{{.Canonical}}">
+<meta property="og:title" content="{{.Title}}">
+<meta property="og:description" content="{{.Description}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ByteFlyo Shop">
+<meta property="og:url" content="{{.Canonical}}">
+<meta name="theme-color" content="#063D2C">
+<link rel="stylesheet" href="/static/css/app.css">
+<script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
+<script src="/static/js/app.js" defer></script>
+{{if .JSONLD}}<script type="application/ld+json">{{.JSONLD}}</script>{{end}}
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark">৳</span>
+      <span class="brand-text"><strong>ByteFlyo Shop</strong><small>Verified mobile prices in Bangladesh</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="/">Home</a>
+      <a href="/brands">Brands</a>
+      <a href="/budget/under-20000">Under ৳20,000</a>
+      <a href="/budget/under-30000">Under ৳30,000</a>
+      <a href="/upcoming">Upcoming</a>
+      <a href="/guides">Guides</a>
+      <a href="/compare">Compare</a>
+    </nav>
+    <div class="header-actions">
+      <form class="header-search" action="/search" method="get" role="search">
+        <input type="search" name="q" placeholder="Search phones…" aria-label="Search phones" autocomplete="off">
+        <button type="submit" aria-label="Search">Search</button>
+      </form>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">◐</button>
+      {{if .User}}<a class="btn btn-small" href="/admin">Admin</a>{{end}}
+    </div>
+  </div>
+</header>
+
+<main>
+{{block "content" .}}{{end}}
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <strong>ByteFlyo Shop</strong>
+      <p>Official and unofficial mobile phone prices in Bangladesh, verified from listed sources and checked regularly. A missing price means it is not verified yet — never estimated.</p>
+    </div>
+    <div>
+      <strong>Browse</strong>
+      <a href="/brands">All brands</a>
+      <a href="/budget/under-15000">Under ৳15,000</a>
+      <a href="/budget/under-50000">Under ৳50,000</a>
+      <a href="/budget/best-camera">Best camera</a>
+      <a href="/budget/best-battery">Best battery</a>
+      <a href="/upcoming">Upcoming phones</a>
+    </div>
+    <div>
+      <strong>Site</strong>
+      <a href="/guides">Buying guides</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/sitemap.xml">Sitemap</a>
+    </div>
+  </div>
+  <div class="wrap footer-base">
+    <span>© 2026 ByteFlyo Shop. Prices in Bangladeshi Taka (৳).</span>
+    <span>Prices change — always confirm with the seller before you pay.</span>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>{{end}}
+
+{{define "model-card"}}
+<article class="model-card">
+  <a href="/phone/{{.Slug}}" class="model-card-link">
+    <span class="model-brand">{{.Brand}}</span>
+    <h3>{{.Name}}</h3>
+    <span class="model-specs">{{if .Chipset}}{{.Chipset}}{{end}}{{if and .Chipset .Battery}} · {{end}}{{if .Battery}}{{.Battery}}{{end}}</span>
+    <span class="price-row">
+      {{if .Official}}<span class="price official"><small>Official</small>{{formatBDT .Official}}</span>{{end}}
+      {{if .Unofficial}}<span class="price unofficial"><small>Unofficial</small>{{formatBDT .Unofficial}}</span>{{end}}
+      {{if and (not .Official) (not .Unofficial)}}<span class="price none">{{if eq .Status "discontinued"}}Discontinued — no live price{{else}}Price on request{{end}}</span>{{end}}
+    </span>
+    <span class="model-meta">{{if .LaunchYear}}{{.LaunchYear}}{{end}}{{if .CheckedAt.Valid}} · Checked {{formatDate .CheckedAt}}{{end}}</span>
+  </a>
+  <a class="compare-add" href="/compare?a={{.Slug}}">+ Compare</a>
+</article>
+{{end}}

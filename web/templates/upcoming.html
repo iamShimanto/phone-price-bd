@@ -1,0 +1,32 @@
+{{define "content"}}
+<section class="wrap page-head">
+  <h1>Upcoming phones in Bangladesh</h1>
+  <p class="page-sub">Phones expected to launch soon, with expected dates and price ranges. Set a launch alert and we will watch for the launch — expected dates and prices are estimates from the trade, not verified prices.</p>
+</section>
+
+<section class="wrap section">
+  {{if .Data}}
+  <div class="upcoming-list">
+    {{range .Data}}
+    <article class="card upcoming-card">
+      <div>
+        <span class="model-brand">{{index . "Brand"}}</span>
+        <h2>{{index . "Name"}}</h2>
+        <p class="upcoming-meta">
+          {{if index . "Expected"}}Expected: <strong>{{index . "Expected"}}</strong>{{end}}
+          {{if index . "PriceRange"}} · Price range: <strong>{{index . "PriceRange"}}</strong>{{end}}
+          · Status: {{index . "Status"}}
+        </p>
+      </div>
+      <form class="alert-form" hx-post="/upcoming/alert" hx-swap="outerHTML">
+        <input type="hidden" name="id" value="{{index . "ID"}}">
+        <button class="btn btn-alert" type="submit">Notify me · {{index . "Alerts"}} watching</button>
+      </form>
+    </article>
+    {{end}}
+  </div>
+  {{else}}
+  <p class="empty">No upcoming phones listed right now.</p>
+  {{end}}
+</section>
+{{end}}

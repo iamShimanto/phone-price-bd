@@ -1,0 +1,89 @@
+{{define "content"}}
+<h1>{{.Data.Model.Brand}} {{.Data.Model.Name}} — photos</h1>
+<p class="lede"><a href="/phone/{{.Data.Model.Slug}}">View model page</a> · <a href="/admin/media">All media</a></p>
+
+{{if .Data.Error}}<div class="form-error">{{.Data.Error}}</div>{{end}}
+
+<div class="admin-panel">
+  <h2>Photos ({{len .Data.Images}})</h2>
+  {{if .Data.Images}}
+  <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:14px;">
+  {{range $i, $img := .Data.Images}}
+  {{$urls := imageURLs $img}}
+  <div style="border:1px solid #E7E3D8; border-radius:12px; padding:10px;">
+    {{if $urls.medium}}
+    <img src="{{$urls.medium}}" alt="{{imageAlt $.Data.Model.Brand $.Data.Model.Name $img}}" loading="lazy" style="width:100%; height:auto; border-radius:8px; display:block;">
+    {{else}}
+    <p class="muted">No image URL (storage not configured).<br><span style="word-break:break-all;">{{$img.Key}}</span></p>
+    {{end}}
+    <p style="margin:10px 0 2px;">
+      {{if $img.IsPrimary}}<span class="status-pill">Primary</span>{{end}}
+      {{if $img.Colour}}<strong>{{$img.Colour}}</strong>{{else}}<span class="muted">No colour</span>{{end}}
+    </p>
+    <p class="muted" style="margin:0 0 10px; font-size:.85rem;">{{imgWidth $img}} × {{imgHeight $img}} px · order {{$img.SortOrder}}<br><span style="word-break:break-all;">{{$img.Key}}</span>{{if $img.SourceURL}}<br>Source: <a href="{{$img.SourceURL}}" target="_blank" rel="noopener">link</a>{{end}}</p>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      {{if not $img.IsPrimary}}
+      <form method="post" action="/admin/media" style="margin:0;">
+        <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+        <input type="hidden" name="action" value="set-primary">
+        <input type="hidden" name="model_slug" value="{{$.Data.Model.Slug}}">
+        <input type="hidden" name="image_id" value="{{$img.ID}}">
+        <button class="btn btn-small" type="submit">Set primary</button>
+      </form>
+      {{end}}
+      {{if gt $i 0}}
+      <form method="post" action="/admin/media" style="margin:0;">
+        <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+        <input type="hidden" name="action" value="move-up">
+        <input type="hidden" name="model_slug" value="{{$.Data.Model.Slug}}">
+        <input type="hidden" name="image_id" value="{{$img.ID}}">
+        <button class="btn btn-ghost btn-small" type="submit" aria-label="Move photo up">↑ Up</button>
+      </form>
+      {{end}}
+      {{if lt $i (sub (len $.Data.Images) 1)}}
+      <form method="post" action="/admin/media" style="margin:0;">
+        <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+        <input type="hidden" name="action" value="move-down">
+        <input type="hidden" name="model_slug" value="{{$.Data.Model.Slug}}">
+        <input type="hidden" name="image_id" value="{{$img.ID}}">
+        <button class="btn btn-ghost btn-small" type="submit" aria-label="Move photo down">↓ Down</button>
+      </form>
+      {{end}}
+      <form method="post" action="/admin/media" style="margin:0;" onsubmit="return confirm('Delete this photo? The image files will also be removed from storage.');">
+        <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+        <input type="hidden" name="action" value="delete">
+        <input type="hidden" name="model_slug" value="{{$.Data.Model.Slug}}">
+        <input type="hidden" name="image_id" value="{{$img.ID}}">
+        <button class="btn btn-ghost btn-small" type="submit">Delete</button>
+      </form>
+    </div>
+  </div>
+  {{end}}
+  </div>
+  {{else}}
+  <p class="muted">This model has no photos yet. Upload one below.</p>
+  {{end}}
+</div>
+
+<div class="admin-panel">
+  <h2>Upload a photo</h2>
+  <p class="form-note">JPEG, PNG or WebP, max 10 MB. You will see a preview of the processed sizes before anything is saved — nothing is uploaded to storage until you confirm.</p>
+  <form method="post" action="/admin/media/{{.Data.Model.Slug}}/upload" enctype="multipart/form-data" class="admin-form">
+    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+    <input type="hidden" name="action" value="preview">
+    <label for="image">Photo file</label>
+    <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" required>
+    <div class="row">
+      <div>
+        <label for="colour">Colour</label>
+        <input type="text" id="colour" name="colour" placeholder="e.g. Awesome Graphite">
+      </div>
+      <div>
+        <label for="source_url">Source URL</label>
+        <input type="text" id="source_url" name="source_url" placeholder="Where this photo came from (optional)">
+      </div>
+    </div>
+    <div class="actions"><button class="btn" type="submit">Preview photo</button></div>
+  </form>
+</div>
+{{end}}

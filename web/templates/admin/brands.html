@@ -1,0 +1,47 @@
+{{define "content"}}
+<h1>Brands</h1>
+<p class="lede">{{formatNum (len .Data.Brands)}} brands</p>
+
+{{if .Data.Error}}<p class="form-error">{{.Data.Error}}</p>{{end}}
+
+<div class="admin-panel">
+  <h2>Add a brand</h2>
+  <form method="post" action="/admin/brands" class="admin-form">
+    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+    <input type="hidden" name="action" value="add">
+    <label for="name">Brand name</label>
+    <input type="text" id="name" name="name" placeholder="e.g. Samsung" required maxlength="100">
+    <p class="form-note">The URL slug is generated from the name.</p>
+    <div class="actions"><button class="btn" type="submit">Add brand</button></div>
+  </form>
+</div>
+
+<div class="admin-panel">
+  {{if .Data.Brands}}
+  <table class="admin-table">
+    <thead><tr><th>Brand</th><th>Slug</th><th>Models</th><th>Live</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {{range .Data.Brands}}
+      <tr>
+        <td><a href="/brand/{{.Slug}}">{{.Name}}</a></td>
+        <td>{{.Slug}}</td>
+        <td class="num">{{.Count}}</td>
+        <td class="num">{{.Live}}</td>
+        <td>{{if .Active}}<span class="status-pill">Active</span>{{else}}<span class="status-pill discontinued">Inactive</span>{{end}}</td>
+        <td>
+          <form method="post" action="/admin/brands" style="margin:0;">
+            <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+            <input type="hidden" name="action" value="toggle">
+            <input type="hidden" name="id" value="{{.ID}}">
+            <button class="btn btn-small" type="submit">{{if .Active}}Deactivate{{else}}Activate{{end}}</button>
+          </form>
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">No brands yet. Add the first one above.</p>
+  {{end}}
+</div>
+{{end}}

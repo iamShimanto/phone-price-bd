@@ -1,0 +1,20 @@
+{{define "variant"}}
+{{with .Variant}}
+<div class="price-pair">
+  <div class="price-box">
+    <span class="price-label">Official price</span>
+    {{if .Official}}<strong class="price-value">{{formatBDT .Official}}</strong>
+    {{else}}<strong class="price-value muted">Price on request</strong><span class="price-note">Not verified yet — no official price on record.</span>{{end}}
+  </div>
+  <div class="price-box">
+    <span class="price-label">Unofficial price</span>
+    {{if .Unofficial}}<strong class="price-value">{{formatBDT .Unofficial}}</strong>
+    {{else}}<strong class="price-value muted">Price on request</strong><span class="price-note">Not verified yet — no unofficial price on record.</span>{{end}}
+  </div>
+</div>
+<p class="variant-meta">Variant: <strong>{{.Variant}}</strong>
+  {{if .SourceURL}} · Source: <a href="{{.SourceURL}}" target="_blank" rel="noopener">view source ↗</a>{{end}}
+  {{if .CheckedAt.Valid}} · Checked {{formatDate .CheckedAt}}{{end}}
+</p>
+{{end}}
+{{end}}

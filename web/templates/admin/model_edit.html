@@ -1,0 +1,77 @@
+{{define "content"}}
+<h1>Edit {{.Data.Model.Brand}} {{.Data.Model.Name}}</h1>
+<p class="lede"><a href="/phone/{{.Data.Model.Slug}}">View on site</a> · <a href="/admin/prices/{{.Data.Model.Slug}}">Price history</a></p>
+
+{{if .Data.Error}}<p class="form-error">{{.Data.Error}}</p>{{end}}
+
+<form class="admin-form" method="post" action="/admin/models/{{.Data.Model.Slug}}/edit">
+  <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+  <div class="admin-panel">
+    <h2>Model details</h2>
+    <label for="name">Model name</label>
+    <input type="text" id="name" name="name" value="{{.Data.Model.Name}}" required>
+    <div class="row">
+      <div>
+        <label for="launch_year">Launch year</label>
+        <input type="number" id="launch_year" name="launch_year" min="1990" max="2035" value="{{if .Data.Model.LaunchYear}}{{.Data.Model.LaunchYear}}{{end}}">
+      </div>
+      <div>
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          <option value="live" {{if eq .Data.Model.Status "live"}}selected{{end}}>Live</option>
+          <option value="discontinued" {{if eq .Data.Model.Status "discontinued"}}selected{{end}}>Discontinued</option>
+          <option value="upcoming" {{if eq .Data.Model.Status "upcoming"}}selected{{end}}>Upcoming</option>
+        </select>
+      </div>
+    </div>
+    <label for="chipset">Chipset</label>
+    <input type="text" id="chipset" name="chipset" value="{{.Data.Model.Chipset}}">
+    <label for="display">Display</label>
+    <input type="text" id="display" name="display" value="{{.Data.Model.Display}}">
+    <label for="battery">Battery</label>
+    <input type="text" id="battery" name="battery" value="{{.Data.Model.Battery}}">
+    <label for="main_camera">Main camera</label>
+    <input type="text" id="main_camera" name="main_camera" value="{{.Data.Model.MainCamera}}">
+    <label for="variants">RAM / storage variants</label>
+    <textarea id="variants" name="variants" rows="2">{{.Data.Model.Variants}}</textarea>
+    <p class="form-note">One variant per line, e.g. 8GB + 128GB. The page URL (slug) never changes when the name is edited.</p>
+    <label for="source_url">Source URL</label>
+    <input type="text" id="source_url" name="source_url" value="{{.Data.Model.SourceURL}}">
+  </div>
+
+  <div class="admin-panel">
+    <h2>Record a new price</h2>
+    <p class="form-note">Optional. A new price is appended to the price history — old prices are never changed or deleted. Leave the variant blank to skip this.</p>
+    {{if .Data.Model.VariantList}}
+    <table class="admin-table">
+      <thead><tr><th>Variant</th><th>Official</th><th>Unofficial</th><th>Last checked</th></tr></thead>
+      <tbody>
+        {{range .Data.Model.VariantList}}
+        <tr><td>{{.Variant}}</td><td class="num">{{formatBDT .Official}}</td><td class="num">{{formatBDT .Unofficial}}</td><td>{{formatDate .CheckedAt}}</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+    {{end}}
+    <label for="price_variant">Variant</label>
+    <input type="text" id="price_variant" name="price_variant" placeholder="e.g. 8GB + 128GB">
+    <div class="row">
+      <div>
+        <label for="price_official">Official price (৳)</label>
+        <input type="number" id="price_official" name="price_official" min="1" step="1" placeholder="Leave blank if not verified">
+      </div>
+      <div>
+        <label for="price_unofficial">Unofficial price (৳)</label>
+        <input type="number" id="price_unofficial" name="price_unofficial" min="1" step="1" placeholder="Leave blank if not verified">
+      </div>
+    </div>
+    <label for="price_source">Price source URL</label>
+    <input type="text" id="price_source" name="price_source" placeholder="Where this price was verified">
+    <p class="form-note">Blank prices stay blank (not verified) — never enter a guessed price.</p>
+  </div>
+
+  <div class="actions">
+    <button class="btn" type="submit">Save model</button>
+    <a class="btn btn-ghost" href="/admin/models">Cancel</a>
+  </div>
+</form>
+{{end}}

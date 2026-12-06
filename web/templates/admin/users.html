@@ -1,0 +1,79 @@
+{{define "content"}}
+<h1>Users</h1>
+<p class="lede">Admin accounts. Only super admins can manage users. You cannot change your own role or lock your own account.</p>
+
+{{if .Data.Error}}<p class="form-error">{{.Data.Error}}</p>{{end}}
+
+<div class="admin-panel">
+  <h2>Create a user</h2>
+  <form method="post" action="/admin/users" class="admin-form">
+    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+    <input type="hidden" name="action" value="create">
+    <div class="row">
+      <div>
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="e.g. editor1" required maxlength="32">
+        <p class="form-note">3–32 characters: letters, digits, _ . - only.</p>
+      </div>
+      <div>
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
+        <p class="form-note">At least 8 characters.</p>
+      </div>
+      <div>
+        <label for="role">Role</label>
+        <select id="role" name="role">
+          <option value="editor">Editor — prices, models, brands, lists, upcoming, guides</option>
+          <option value="writer">Writer — guides only</option>
+          <option value="super_admin">Super admin — everything, including users and settings</option>
+        </select>
+      </div>
+    </div>
+    <div class="actions"><button class="btn" type="submit">Create user</button></div>
+  </form>
+</div>
+
+<div class="admin-panel">
+  {{if .Data.Users}}
+  <table class="admin-table">
+    <thead><tr><th>Username</th><th>Role</th><th>Failed attempts</th><th>Locked until</th><th>Created</th><th></th></tr></thead>
+    <tbody>
+      {{range .Data.Users}}
+      <tr>
+        <td>{{.Username}}{{if eq .ID $.Data.SelfID}} <span class="muted">(you)</span>{{end}}</td>
+        <td>{{.Role}}</td>
+        <td class="num">{{.FailedAttempts}}</td>
+        <td>{{if .LockedUntil.Valid}}{{.LockedUntil.Time.Format "02 Jan 2006 15:04"}}{{else}}—{{end}}</td>
+        <td>{{.CreatedAt.Format "02 Jan 2006"}}</td>
+        <td>
+          {{if ne .ID $.Data.SelfID}}
+          <form method="post" action="/admin/users" style="display:inline; margin:0;">
+            <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+            <input type="hidden" name="action" value="role">
+            <input type="hidden" name="id" value="{{.ID}}">
+            <select name="role" aria-label="Role for {{.Username}}">
+              <option value="super_admin" {{if eq .Role "super_admin"}}selected{{end}}>super_admin</option>
+              <option value="editor" {{if eq .Role "editor"}}selected{{end}}>editor</option>
+              <option value="writer" {{if eq .Role "writer"}}selected{{end}}>writer</option>
+            </select>
+            <button class="btn btn-small" type="submit">Save role</button>
+          </form>
+          <form method="post" action="/admin/users" style="display:inline; margin:0;">
+            <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+            <input type="hidden" name="action" value="{{if .LockedUntil.Valid}}unlock{{else}}lock{{end}}">
+            <input type="hidden" name="id" value="{{.ID}}">
+            <button class="btn btn-small" type="submit">{{if .LockedUntil.Valid}}Unlock{{else}}Lock 24h{{end}}</button>
+          </form>
+          {{else}}
+          <span class="muted">—</span>
+          {{end}}
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">No users yet.</p>
+  {{end}}
+</div>
+{{end}}

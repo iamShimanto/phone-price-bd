@@ -1,0 +1,13 @@
+{{define "content"}}
+{{with .Data}}
+<article class="wrap guide-article">
+  <p class="eyebrow"><a href="/guides">Buying guides</a></p>
+  <h1>{{.Title}}</h1>
+  <p class="guide-meta">{{formatNum .Views}} reads</p>
+  <div class="guide-body">
+    {{formatBody .Body}}
+  </div>
+  <p class="fineprint"><a href="/guides">← Back to all guides</a></p>
+</article>
+{{end}}
+{{end}}

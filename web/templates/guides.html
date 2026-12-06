@@ -1,0 +1,23 @@
+{{define "content"}}
+<section class="wrap page-head">
+  <h1>Phone buying guides</h1>
+  <p class="page-sub">Practical guides to buying a phone in Bangladesh — what to check, what to pay, and what to avoid.</p>
+</section>
+
+<section class="wrap section">
+  {{if .Data.Guides}}
+  <div class="guide-list">
+    {{range .Data.Guides}}
+    <article class="card guide-card">
+      <a href="/guide/{{.Slug}}">
+        <h2>{{.Title}}</h2>
+        <span class="guide-meta">{{formatNum .Views}} reads →</span>
+      </a>
+    </article>
+    {{end}}
+  </div>
+  {{else}}
+  <p class="empty">No guides published yet.</p>
+  {{end}}
+</section>
+{{end}}

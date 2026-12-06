@@ -1,0 +1,53 @@
+{{define "content"}}
+<h1>Media</h1>
+<p class="lede">Model photos — coverage, gallery and models still missing photos.</p>
+
+<div class="admin-cards">
+  <div class="admin-card"><div class="num">{{.Data.WithImages}}</div><div class="label">Models with photos</div></div>
+  <div class="admin-card"><div class="num">{{.Data.With2Plus}}</div><div class="label">Models with 2+ photos</div></div>
+  <div class="admin-card"><div class="num">{{.Data.Zero}}</div><div class="label">Models without photos</div></div>
+</div>
+
+<div class="admin-panel">
+  <h2>Models with photos</h2>
+  {{if .Data.Models}}
+  <table class="admin-table">
+    <thead><tr><th></th><th>Model</th><th>Brand</th><th class="num">Photos</th><th></th></tr></thead>
+    <tbody>
+    {{range .Data.Models}}
+      <tr>
+        <td>{{if .ThumbURL}}<img src="{{.ThumbURL}}" alt="" width="48" loading="lazy" style="border-radius:6px; display:block;">{{else}}—{{end}}</td>
+        <td><a href="/phone/{{.Model.Slug}}">{{.Model.Name}}</a></td>
+        <td>{{.Model.Brand}}</td>
+        <td class="num">{{.Count}}</td>
+        <td><a href="/admin/media/{{.Model.Slug}}">Manage photos</a></td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">No model has a photo yet.</p>
+  {{end}}
+</div>
+
+<div class="admin-panel">
+  <h2>Models missing photos ({{len .Data.Missing}})</h2>
+  {{if .Data.Missing}}
+  <table class="admin-table">
+    <thead><tr><th>Model</th><th>Brand</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {{range .Data.Missing}}
+      <tr>
+        <td><a href="/phone/{{.Slug}}">{{.Name}}</a></td>
+        <td>{{.Brand}}</td>
+        <td><span class="status-pill {{.Status}}">{{.Status}}</span></td>
+        <td><a href="/admin/media/{{.Slug}}">Add photo</a></td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">Every model has at least one photo.</p>
+  {{end}}
+</div>
+{{end}}

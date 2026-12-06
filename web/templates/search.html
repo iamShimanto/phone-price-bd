@@ -1,0 +1,30 @@
+{{define "content"}}
+{{with .Data}}
+<section class="wrap page-head">
+  <h1>Search phones</h1>
+  <form class="hero-search" action="/search" method="get" role="search"
+    hx-get="/search/fragment" hx-target="#search-results" hx-trigger="input changed delay:300ms, submit">
+    <input type="search" name="q" value="{{.Query}}" placeholder="Search a phone or brand…" aria-label="Search phones" autocomplete="off" autofocus>
+    <button type="submit">Search</button>
+  </form>
+</section>
+<section class="wrap section" id="search-results">
+  {{template "search-results" .}}
+</section>
+{{end}}
+{{end}}
+
+{{define "search-results"}}
+{{if .Query}}
+  {{if .Models}}
+  <p class="result-count">{{formatNum .Total}} result{{if ne .Total 1}}s{{end}} for “{{.Query}}”</p>
+  <div class="card-grid">
+    {{range .Models}}{{template "model-card" .}}{{end}}
+  </div>
+  {{else}}
+  <p class="empty">No phones found for “{{.Query}}”. Try a brand name, or check the spelling.</p>
+  {{end}}
+{{else}}
+  <p class="empty">Type a phone or brand name above to search {{/* placeholder */}}</p>
+{{end}}
+{{end}}

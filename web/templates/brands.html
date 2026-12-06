@@ -1,0 +1,21 @@
+{{define "content"}}
+<section class="wrap page-head">
+  <h1>All mobile brands</h1>
+  <p class="page-sub">Browse every brand we track, with live model counts and verified prices in Bangladesh.</p>
+</section>
+
+<section class="wrap section">
+  {{if .Data}}
+  <div class="brand-grid">
+    {{range .Data}}
+    <a class="brand-card" href="/brand/{{.Slug}}">
+      <strong>{{.Name}}</strong>
+      <span>{{formatNum .Live}} live · {{formatNum .Count}} models</span>
+    </a>
+    {{end}}
+  </div>
+  {{else}}
+  <p class="empty">No brands yet.</p>
+  {{end}}
+</section>
+{{end}}

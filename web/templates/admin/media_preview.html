@@ -1,0 +1,63 @@
+{{define "content"}}
+<h1>Preview photo — {{.Data.Model.Brand}} {{.Data.Model.Name}}</h1>
+<p class="lede">Check the original against the processed sizes before saving. Nothing is stored yet — the preview expires after 15 minutes.</p>
+
+{{if .Data.Error}}<div class="form-error">{{.Data.Error}}</div>{{end}}
+
+<div class="admin-panel">
+  <h2>Original (kept as-is)</h2>
+  {{if .Data.Original.URL}}
+  <img src="{{.Data.Original.URL}}" alt="Original upload" style="max-width:100%; height:auto; border-radius:8px; display:block;" loading="eager">
+  {{end}}
+  <p class="muted">{{.Data.Original.Width}} × {{.Data.Original.Height}} px · {{.Data.Original.BytesStr}} · {{.Data.Original.Format}}</p>
+  <p class="form-note">Storage key: <code>{{.Data.Original.Key}}</code></p>
+</div>
+
+<div class="admin-panel">
+  <h2>Processed sizes</h2>
+  {{if .Data.Variants}}
+  <table class="admin-table">
+    <thead><tr><th>Size</th><th>Preview</th><th>Dimensions</th><th>File size</th><th>Quality</th><th>Format</th><th>Notes</th></tr></thead>
+    <tbody>
+    {{range .Data.Variants}}
+      <tr>
+        <td>{{.Name}}</td>
+        <td><img src="{{.URL}}" alt="{{.Name}} preview" width="120" loading="lazy" style="border-radius:6px; display:block;"></td>
+        <td class="num">{{.Width}} × {{.Height}}</td>
+        <td class="num">{{.BytesStr}}</td>
+        <td class="num">{{if .Quality}}{{.Quality}}{{else}}—{{end}}</td>
+        <td>{{.Format}}</td>
+        <td>{{if .Reused}}Reuses the original (no re-encode){{else}}Downscaled + sharpened{{end}}<br><span class="muted" style="word-break:break-all;">{{.Key}}</span></td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">No processed sizes were generated for this image.</p>
+  {{end}}
+</div>
+
+<div class="admin-panel">
+  <h2>Save this photo?</h2>
+  <form method="post" action="/admin/media/{{.Data.Model.Slug}}/upload" class="admin-form">
+    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+    <input type="hidden" name="action" value="confirm">
+    <input type="hidden" name="preview_token" value="{{.Data.Token}}">
+    <div class="row">
+      <div>
+        <label for="colour">Colour</label>
+        <input type="text" id="colour" name="colour" value="{{.Data.Colour}}">
+      </div>
+      <div>
+        <label for="source_url">Source URL</label>
+        <input type="text" id="source_url" name="source_url" value="{{.Data.Source}}">
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" type="submit">Confirm — save photo</button>
+      <a class="btn btn-ghost" href="/admin/media/{{.Data.Model.Slug}}">Cancel</a>
+    </div>
+  </form>
+  <p class="form-note">Confirming uploads each size once to storage and adds one photo row for this model. The first photo of a model becomes its primary photo automatically.</p>
+</div>
+{{end}}

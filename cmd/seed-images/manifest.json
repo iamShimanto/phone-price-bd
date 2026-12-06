@@ -1,0 +1,587 @@
+{
+  "models": [
+    {
+      "slug": "samsung-galaxy-a56-5g",
+      "images": [
+        {
+          "source_url": "https://images.samsung.com/is/image/samsung/p6pim/in/sm-a566ezkgins/gallery/in-galaxy-a56-5g-sm-a566-539175-sm-a566ezkgins-thumb-545213695?$1440_1152_PNG$",
+          "page_url": "https://www.samsung.com/in/smartphones/galaxy-a/galaxy-a56-5g-awesome-graphite-256gb-sm-a566ezkgins/",
+          "colour": "Awesome Graphite",
+          "angle": "angle"
+        },
+        {
+          "source_url": "https://images.samsung.com/is/image/samsung/p6pim/in/sm-a566edbzins/gallery/in-galaxy-a56-5g-sm-a566-539175-sm-a566edbzins-thumb-554801716?$1440_1152_PNG$",
+          "page_url": "https://www.samsung.com/in/smartphones/galaxy-a/galaxy-a56-5g-awesome-graphite-256gb-sm-a566ezkgins/",
+          "colour": "Awesome Midnight Blue",
+          "angle": "angle"
+        },
+        {
+          "source_url": "https://images.samsung.com/is/image/samsung/p6pim/in/feature/166833990/in-feature-galaxy-a-550558469?$FB_TYPE_A_JPG$",
+          "page_url": "https://www.samsung.com/in/smartphones/galaxy-a/galaxy-a56-5g-awesome-graphite-256gb-sm-a566ezkgins/",
+          "colour": "Awesome Pink",
+          "angle": "back"
+        }
+      ]
+    },
+    {
+      "slug": "samsung-galaxy-a36-5g",
+      "images": [
+        {
+          "source_url": "https://images.samsung.com/is/image/samsung/p6pim/bd/feature/166266864/bd-feature-be-different--be-colorful--be-you-547293459?$FB_TYPE_A_JPG$",
+          "page_url": "https://www.samsung.com/bd/smartphones/galaxy-a/galaxy-a36-5g-awesome-black-256gb-sm-a366ezkgbkd/",
+          "colour": "Awesome White",
+          "angle": "angle"
+        },
+        {
+          "source_url": "https://images.samsung.com/is/image/samsung/p6pim/bd/feature/166266865/bd-feature-be-different--be-colorful--be-you-547293461?$FB_TYPE_A_JPG$",
+          "page_url": "https://www.samsung.com/bd/smartphones/galaxy-a/galaxy-a36-5g-awesome-black-256gb-sm-a366ezkgbkd/",
+          "colour": "Awesome Lavender",
+          "angle": "angle"
+        },
+        {
+          "source_url": "https://images.samsung.com/is/image/samsung/p6pim/bd/feature/166266867/bd-feature-be-different--be-colorful--be-you-547293463?$FB_TYPE_A_JPG$",
+          "page_url": "https://www.samsung.com/bd/smartphones/galaxy-a/galaxy-a36-5g-awesome-black-256gb-sm-a366ezkgbkd/",
+          "colour": "Awesome Black",
+          "angle": "angle"
+        },
+        {
+          "source_url": "https://images.samsung.com/is/image/samsung/p6pim/bd/feature/166266889/bd-feature-galaxy-a36-5g-sm-a366-547308142?$550_N_JPG$",
+          "page_url": "https://www.samsung.com/bd/smartphones/galaxy-a/galaxy-a36-5g-awesome-black-256gb-sm-a366ezkgbkd/",
+          "colour": "",
+          "angle": "colour"
+        }
+      ]
+    },
+    {
+      "slug": "samsung-galaxy-s25-5g",
+      "images": [
+        {
+          "source_url": "https://images.samsung.com/bd/smartphones/galaxy-s25/images/galaxy-s25-features-colors-plus-navy.jpg",
+          "page_url": "https://www.samsung.com/bd/smartphones/galaxy-s25/",
+          "colour": "Navy",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://images.samsung.com/bd/smartphones/galaxy-s25/images/galaxy-s25-features-colors-plus-silver-shadow.jpg",
+          "page_url": "https://www.samsung.com/bd/smartphones/galaxy-s25/",
+          "colour": "Silver Shadow",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://images.samsung.com/bd/smartphones/galaxy-s25/images/galaxy-s25-features-kv.jpg?imbypass=true",
+          "page_url": "https://www.samsung.com/bd/smartphones/galaxy-s25/",
+          "colour": "",
+          "angle": "hero"
+        }
+      ]
+    },
+    {
+      "slug": "samsung-galaxy-s25-ultra-5g",
+      "images": [
+        {
+          "source_url": "https://images.samsung.com/bd/smartphones/galaxy-s25-ultra/images/galaxy-s25-ultra-features-colors-titanium-black.jpg",
+          "page_url": "https://www.samsung.com/bd/smartphones/galaxy-s25-ultra/",
+          "colour": "Titanium Black",
+          "angle": "angle"
+        },
+        {
+          "source_url": "https://images.samsung.com/bd/smartphones/galaxy-s25-ultra/images/galaxy-s25-ultra-features-colors-titanium-silverblue.jpg",
+          "page_url": "https://www.samsung.com/bd/smartphones/galaxy-s25-ultra/",
+          "colour": "Titanium Silverblue",
+          "angle": "angle"
+        },
+        {
+          "source_url": "https://images.samsung.com/bd/smartphones/galaxy-s25-ultra/images/galaxy-s25-ultra-features-kv.jpg?imbypass=true",
+          "page_url": "https://www.samsung.com/bd/smartphones/galaxy-s25-ultra/",
+          "colour": "",
+          "angle": "hero"
+        }
+      ]
+    },
+    {
+      "slug": "redmi-note-14",
+      "images": [
+        {
+          "source_url": "https://i02.appmifile.com/mi-com-product/fly-birds/redmi-note-14/PC/7097640de19e4adca0e63b410414d4c2.jpg",
+          "page_url": "https://www.mi.com/bd/product/redmi-note-14/",
+          "colour": "Lime Green",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://i02.appmifile.com/mi-com-product/fly-birds/redmi-note-14/PC/9a3b0a9396bf0cdb5765dedd94216271.jpg",
+          "page_url": "https://www.mi.com/bd/product/redmi-note-14/",
+          "colour": "",
+          "angle": "front"
+        },
+        {
+          "source_url": "https://i02.appmifile.com/mi-com-product/fly-birds/redmi-note-14/PC/lightweight2.jpg",
+          "page_url": "https://www.mi.com/bd/product/redmi-note-14/",
+          "colour": "Midnight Black",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://i02.appmifile.com/mi-com-product/fly-birds/redmi-note-14/PC/lightweight3.jpg",
+          "page_url": "https://www.mi.com/bd/product/redmi-note-14/",
+          "colour": "Mist Purple",
+          "angle": "back"
+        }
+      ]
+    },
+    {
+      "slug": "redmi-note-14-pro",
+      "images": [
+        {
+          "source_url": "https://i02.appmifile.com/mi-com-product/fly-birds/redmi-note-14-pro/pc/fd9b27d504bcec65acc6d42e43f12884.jpg",
+          "page_url": "https://www.mi.com/bd/product/redmi-note-14-pro/",
+          "colour": "",
+          "angle": "hero"
+        },
+        {
+          "source_url": "https://i02.appmifile.com/mi-com-product/fly-birds/redmi-note-14-pro/pc/5f89b079378ec74408032b8ec7d1828c.jpg",
+          "page_url": "https://www.mi.com/bd/product/redmi-note-14-pro/",
+          "colour": "Lavender Purple",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://i02.appmifile.com/mi-com-product/fly-birds/redmi-note-14-pro/pc/Corning-ksp6.jpg",
+          "page_url": "https://www.mi.com/bd/product/redmi-note-14-pro/",
+          "colour": "Lavender Purple",
+          "angle": "front"
+        },
+        {
+          "source_url": "https://i02.appmifile.com/mi-com-product/fly-birds/redmi-note-14-pro/pc/120hz-ksp7.jpg",
+          "page_url": "https://www.mi.com/bd/product/redmi-note-14-pro/",
+          "colour": "Midnight Black",
+          "angle": "front"
+        }
+      ]
+    },
+    {
+      "slug": "vivo-v40-5g",
+      "images": [
+        {
+          "source_url": "https://asia-exstatic-vivofs.vivo.com/PSee2l50xoirPK7y/product/1737103160562/zip/img/vivo-v40-with-50-mp-triple-main-cameras-1.png",
+          "page_url": "https://www.vivo.com/bd/products/v40",
+          "colour": "",
+          "angle": "front"
+        },
+        {
+          "source_url": "https://asia-exstatic-vivofs.vivo.com/PSee2l50xoirPK7y/product/1737103160562/zip/img/vivo-v40-in-meteor-blue-color.png",
+          "page_url": "https://www.vivo.com/bd/products/v40",
+          "colour": "Meteor Blue",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://asia-exstatic-vivofs.vivo.com/PSee2l50xoirPK7y/product/1737103160562/zip/img/vivo-v40-in-nebula-purple-color.png",
+          "page_url": "https://www.vivo.com/bd/products/v40",
+          "colour": "Nebula Purple",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://asia-exstatic-vivofs.vivo.com/PSee2l50xoirPK7y/product/1737103160562/zip/img/vivo-v40-in-sunglow-peach-color.png",
+          "page_url": "https://www.vivo.com/bd/products/v40",
+          "colour": "Sunglow Peach",
+          "angle": "back"
+        }
+      ]
+    },
+    {
+      "slug": "vivo-v50",
+      "images": [
+        {
+          "source_url": "https://asia-exstatic-vivofs.vivo.com/PSee2l50xoirPK7y/product/1745920509178/zip/img/wap/vivo-v50-in-starry-night-color.png",
+          "page_url": "https://www.vivo.com/bd/products/v50",
+          "colour": "Starry Night",
+          "angle": "angle"
+        },
+        {
+          "source_url": "https://asia-exstatic-vivofs.vivo.com/PSee2l50xoirPK7y/product/1745920509178/zip/img/wap/vivo-v50-in-mist-purple-color.png",
+          "page_url": "https://www.vivo.com/bd/products/v50",
+          "colour": "Mist Purple",
+          "angle": "angle"
+        },
+        {
+          "source_url": "https://asia-exstatic-vivofs.vivo.com/PSee2l50xoirPK7y/product/1745920509178/zip/img/wap/vivo-v50-in-stain-black-color.png",
+          "page_url": "https://www.vivo.com/bd/products/v50",
+          "colour": "Satin Black",
+          "angle": "angle"
+        },
+        {
+          "source_url": "https://asia-exstatic-vivofs.vivo.com/PSee2l50xoirPK7y/product/1745920509178/zip/img/pc/vivo-v50-with-50-mp-zeiss-all-main-camera.png",
+          "page_url": "https://www.vivo.com/bd/products/v50",
+          "colour": "Starry Night",
+          "angle": "angle"
+        }
+      ]
+    },
+    {
+      "slug": "tecno-spark-30",
+      "images": [
+        {
+          "source_url": "https://d13pvy8xd75yde.cloudfront.net/global/spark30_kl6/kl6/en/new/KL6-%E5%B8%B8%E8%A7%84%E7%89%88-PC%E7%AB%AF-%E5%88%87%E5%9B%BE%E5%8C%85/KL6-%E5%B8%B8%E8%A7%84%E7%89%88-PC%E7%AB%AF-%E5%88%87%E5%9B%BE_01.jpg",
+          "page_url": "https://www.tecno.com/phones/product-detail/product/spark-30/",
+          "colour": "",
+          "angle": "hero"
+        },
+        {
+          "source_url": "https://d13pvy8xd75yde.cloudfront.net/global/spark30_kl6/kl6/en/new/KL6-%E5%B8%B8%E8%A7%84%E7%89%88-PC%E7%AB%AF-%E5%88%87%E5%9B%BE%E5%8C%85/KL6-%E5%B8%B8%E8%A7%84%E7%89%88-PC%E7%AB%AF-%E5%88%87%E5%9B%BE_04.jpg",
+          "page_url": "https://www.tecno.com/phones/product-detail/product/spark-30/",
+          "colour": "",
+          "angle": "front"
+        },
+        {
+          "source_url": "https://d13pvy8xd75yde.cloudfront.net/global/spark30_kl6/kl6/en/new/KL6-%E5%B8%B8%E8%A7%84%E7%89%88-PC%E7%AB%AF-%E5%88%87%E5%9B%BE%E5%8C%85/KL6-%E5%B8%B8%E8%A7%84%E7%89%88-PC%E7%AB%AF-%E5%88%87%E5%9B%BE_03-%E7%99%BD%E8%89%B2-new.jpg",
+          "page_url": "https://www.tecno.com/phones/product-detail/product/spark-30/",
+          "colour": "Astral Ice",
+          "angle": "colour"
+        }
+      ]
+    },
+    {
+      "slug": "tecno-camon-40",
+      "images": [
+        {
+          "source_url": "https://d13pvy8xd75yde.cloudfront.net/global/phones/camon40/camon-40/white/assets/images-kv-5-pc-1.jpg",
+          "page_url": "https://www.tecno.com/phones/product-detail/product/camon-40/",
+          "colour": "",
+          "angle": "hero"
+        },
+        {
+          "source_url": "https://d13pvy8xd75yde.cloudfront.net/global/phones/camon40/camon-40/white/assets/images-color-5-r-0-pc-1.jpg",
+          "page_url": "https://www.tecno.com/phones/product-detail/product/camon-40/",
+          "colour": "Galaxy Black",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://d13pvy8xd75yde.cloudfront.net/global/phones/camon40/camon-40/white/assets/images-color-5-r-1-pc-1.jpg",
+          "page_url": "https://www.tecno.com/phones/product-detail/product/camon-40/",
+          "colour": "Emerald Lake Green",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://d13pvy8xd75yde.cloudfront.net/global/phones/camon40/camon-40/white/assets/images-color-5-l-1-pc-1.jpg",
+          "page_url": "https://www.tecno.com/phones/product-detail/product/camon-40/",
+          "colour": "Emerald Lake Green",
+          "angle": "back"
+        }
+      ]
+    },
+    {
+      "slug": "tecno-pova-7",
+      "images": [
+        {
+          "source_url": "https://d13pvy8xd75yde.cloudfront.net/phones/pova7_lj6/en/new0609/assets/images-color-6-0-pc-1.jpg.webp",
+          "page_url": "https://www.tecno.com/phones/product-detail/product/pova-7/",
+          "colour": "Gold",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://d13pvy8xd75yde.cloudfront.net/phones/pova7_lj6/en/new0609/assets/images-color-6-1-pc-1.jpg.webp",
+          "page_url": "https://www.tecno.com/phones/product-detail/product/pova-7/",
+          "colour": "Silver",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://d13pvy8xd75yde.cloudfront.net/phones/pova7_lj6/en/new0609/assets/images-color-6-2-pc-1.jpg.webp",
+          "page_url": "https://www.tecno.com/phones/product-detail/product/pova-7/",
+          "colour": "Black",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://d13pvy8xd75yde.cloudfront.net/phones/pova7_lj6/en/new0609/assets/images-ai--1screen-lj6-1.png.webp",
+          "page_url": "https://www.tecno.com/phones/product-detail/product/pova-7/",
+          "colour": "",
+          "angle": "front"
+        }
+      ]
+    },
+    {
+      "slug": "google-pixel-9",
+      "images": [
+        {
+          "source_url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/image_P9_2024Q2_Peony_LT_T-Shot_.width-2000.format-webp.webp",
+          "page_url": "https://blog.google/intl/en-au/products/devices-services/the-new-pixel-9-phones-bring-you-the-best-of-google-ai/",
+          "colour": "Peony",
+          "angle": "angle"
+        },
+        {
+          "source_url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/inline_side_by_side_5W2Errq.width-2000.format-webp.webp",
+          "page_url": "https://blog.google/products-and-platforms/devices/pixel/google-pixel-9-series-design/",
+          "colour": "Porcelain",
+          "angle": "back"
+        }
+      ]
+    },
+    {
+      "slug": "apple-iphone-16",
+      "images": [
+        {
+          "source_url": "https://www.apple.com/newsroom/images/2024/09/apple-introduces-iphone-16-and-iphone-16-plus/article/Apple-iPhone-16-Camera-Control-01-240909_inline.jpg.large_2x.jpg",
+          "page_url": "https://www.apple.com/ml/newsroom/2024/09/apple-introduces-iphone-16-iphone-16-plus/",
+          "colour": "Ultramarine",
+          "angle": "front"
+        },
+        {
+          "source_url": "https://www.apple.com/newsroom/images/2024/09/apple-introduces-iphone-16-and-iphone-16-plus/article/Apple-iPhone-16-Emergency-SOS-Live-Video-240909_inline.jpg.large_2x.jpg",
+          "page_url": "https://www.apple.com/ml/newsroom/2024/09/apple-introduces-iphone-16-iphone-16-plus/",
+          "colour": "Ultramarine",
+          "angle": "front"
+        },
+        {
+          "source_url": "https://www.apple.com/newsroom/images/2024/09/apple-introduces-iphone-16-and-iphone-16-plus/article/Apple-iPhone-16-Roadside-Assistance-240909_inline.jpg.large_2x.jpg",
+          "page_url": "https://www.apple.com/ml/newsroom/2024/09/apple-introduces-iphone-16-iphone-16-plus/",
+          "colour": "Ultramarine",
+          "angle": "front"
+        }
+      ]
+    },
+    {
+      "slug": "apple-iphone-17",
+      "images": [
+        {
+          "source_url": "https://www.apple.com/v/iphone-17/k/images/overview/welcome/hero_startframe__e9e7pcnguyqi_large.jpg",
+          "page_url": "https://www.apple.com/iphone-17/",
+          "colour": "",
+          "angle": "hero"
+        },
+        {
+          "source_url": "https://www.apple.com/v/iphone-17/k/images/overview/highlights/cameras/cameras__bp927f4j5vqu_large.png",
+          "page_url": "https://www.apple.com/iphone-17/",
+          "colour": "White",
+          "angle": "angle"
+        },
+        {
+          "source_url": "https://www.apple.com/v/iphone-17/k/images/overview/cameras/back-camera/hero_rear_camera__baka63bo73ma_large.png",
+          "page_url": "https://www.apple.com/iphone-17/",
+          "colour": "",
+          "angle": "back"
+        }
+      ]
+    },
+    {
+      "slug": "poco-x7-pro",
+      "images": [
+        {
+          "source_url": "https://i02.appmifile.com/mi-com-product/fly-birds/poco-x7-pro/pc/1a097d170ec6940798552eee961fc641.png",
+          "page_url": "https://www.mi.com/ph/product/poco-x7-pro/",
+          "colour": "",
+          "angle": "hero"
+        },
+        {
+          "source_url": "https://i02.appmifile.com/mi-com-product/fly-birds/poco-x7-pro/pc/42afc75f77d7114003c8ff1c52336c612.jpg",
+          "page_url": "https://www.mi.com/ph/product/poco-x7-pro/",
+          "colour": "Yellow",
+          "angle": "angle"
+        },
+        {
+          "source_url": "https://i02.appmifile.com/mi-com-product/fly-birds/poco-x7-pro/pc/42afc75f7dd7114003c8ff1b5206c614.jpg",
+          "page_url": "https://www.mi.com/ph/product/poco-x7-pro/",
+          "colour": "Black",
+          "angle": "back"
+        }
+      ]
+    },
+    {
+      "slug": "motorola-edge-60",
+      "images": [
+        {
+          "source_url": "https://assets.motorola.com/global/milos_plus/moto_edge_60_catchall_04_dm_7ft4wm3.jpg",
+          "page_url": "https://www.motorola.com/gb/en/p/phones/motorola-edge/motorola-edge-60/pmipmhr41m3",
+          "colour": "",
+          "angle": "front"
+        },
+        {
+          "source_url": "https://assets.motorola.com/global/milos_plus/moto_edge_60_pdp_cmf_design_color1_01_d_94krf2nl.jpg",
+          "page_url": "https://www.motorola.com/gb/en/p/phones/motorola-edge/motorola-edge-60/pmipmhr41m3",
+          "colour": "Gibraltar Sea",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://assets.motorola.com/global/milos_plus/moto_edge_60_pdp_cmf_design_color2_01_d_ylh3gx7p.jpg",
+          "page_url": "https://www.motorola.com/gb/en/p/phones/motorola-edge/motorola-edge-60/pmipmhr41m3",
+          "colour": "Shamrock",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://assets.motorola.com/global/milos_plus/moto_edge_60_pdp_cmf_design_color2_02_d_7aq0ht9f.jpg",
+          "page_url": "https://www.motorola.com/gb/en/p/phones/motorola-edge/motorola-edge-60/pmipmhr41m3",
+          "colour": "Shamrock",
+          "angle": "side"
+        }
+      ]
+    },
+    {
+      "slug": "nothing-phone-3a",
+      "images": [
+        {
+          "source_url": "https://cdn.sanity.io/images/gtd4w1cq/production/2bfbfa5036e536e04228bc323d44d78daf3560d5-4096x2304.jpg",
+          "page_url": "https://in.nothing.tech/products/phone-3a?Colour=Black&Capacity=8%2B128GB",
+          "colour": "White",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://cdn.sanity.io/images/gtd4w1cq/production/ac93ef2461a3b2a2481bebdbb9401c0aabca2ab3-3840x2160.jpg",
+          "page_url": "https://in.nothing.tech/products/phone-3a?Colour=Black&Capacity=8%2B128GB",
+          "colour": "Blue",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://cdn.sanity.io/images/gtd4w1cq/production/f1cd049282ef1426b62df9b29a796c07cda4ca39-2881x1800.jpg",
+          "page_url": "https://in.nothing.tech/products/phone-3a?Colour=Black&Capacity=8%2B128GB",
+          "colour": "",
+          "angle": "front"
+        },
+        {
+          "source_url": "https://cdn.sanity.io/images/gtd4w1cq/production/becdad013a788bc6f8d8fbdc8a6314c3349409bb-1316x1645.jpg",
+          "page_url": "https://in.nothing.tech/products/phone-3a?Colour=Black&Capacity=8%2B128GB",
+          "colour": "White",
+          "angle": "back"
+        }
+      ]
+    },
+    {
+      "slug": "itel-s25",
+      "images": [
+        {
+          "source_url": "https://www.itel-life.com/fileadmin/assets/v/S25/s25-600_600-yellow.png",
+          "page_url": "https://www.itel-life.com/bd/products/phone/s-series/s25",
+          "colour": "Yellow",
+          "angle": "angle"
+        },
+        {
+          "source_url": "https://www.itel-life.com/fileadmin/assets/v/S25/dist/images/sec1_p1_pc.webp",
+          "page_url": "https://www.itel-life.com/bd/products/phone/s-series/s25",
+          "colour": "Green",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://www.itel-life.com/fileadmin/assets/v/S25/dist/images/sec1_p3_pc.webp",
+          "page_url": "https://www.itel-life.com/bd/products/phone/s-series/s25",
+          "colour": "",
+          "angle": "front"
+        }
+      ]
+    },
+    {
+      "slug": "asus-rog-phone-9",
+      "images": [
+        {
+          "source_url": "https://dlcdnwebimgs.asus.com/files/media/30106838-7820-415e-baac-f0971bfa65b3/v1/features/images/large/2x/kv/phone_left.webp",
+          "page_url": "https://rog.asus.com/phones/rog-phone-9/",
+          "colour": "Phantom Black",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://dlcdnwebimgs.asus.com/files/media/30106838-7820-415e-baac-f0971bfa65b3/v1/features/images/large/2x/kv/phone_right.webp",
+          "page_url": "https://rog.asus.com/phones/rog-phone-9/",
+          "colour": "Storm White",
+          "angle": "back"
+        }
+      ]
+    },
+    {
+      "slug": "xiaomi-15",
+      "images": [
+        {
+          "source_url": "https://i02.appmifile.com/mi-com-product/fly-birds/xiaomi-15/pc/2fb551f068f8de5461069dab5cf84556.jpg",
+          "page_url": "https://www.mi.com/global/product/xiaomi-15/",
+          "colour": "Green",
+          "angle": "hero"
+        },
+        {
+          "source_url": "https://i02.appmifile.com/mi-com-product/fly-birds/xiaomi-15/pc/83b79d00dcc202c40732b6e775eebc2e.jpg",
+          "page_url": "https://www.mi.com/global/product/xiaomi-15/",
+          "colour": "Green",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://i02.appmifile.com/mi-com-product/fly-birds/xiaomi-15/pc/7f9bf05b1e3665f5b48a47d3e27b7176.jpg",
+          "page_url": "https://www.mi.com/global/product/xiaomi-15/",
+          "colour": "",
+          "angle": "front"
+        },
+        {
+          "source_url": "https://i02.appmifile.com/mi-com-product/fly-birds/xiaomi-15/pc/8f9bf05b1e3665f5b48a47d3e27b7176.jpg",
+          "page_url": "https://www.mi.com/global/product/xiaomi-15/",
+          "colour": "Green",
+          "angle": "front"
+        }
+      ]
+    },
+    {
+      "slug": "honor-200",
+      "images": [
+        {
+          "source_url": "https://www-file.honor.com/content/dam/honor/global/products/smartphone/honor-200/product/imgs/section-camera/honor200-camera-phone-front@2x.png",
+          "page_url": "https://www.honor.com/global/phones/honor-200/",
+          "colour": "",
+          "angle": "front"
+        },
+        {
+          "source_url": "https://www-file.honor.com/content/dam/honor/global/products/smartphone/honor-200/product/imgs/section-cmf/honor200-cmf-phone-black@2x.png",
+          "page_url": "https://www.honor.com/global/phones/honor-200/",
+          "colour": "Black",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://www-file.honor.com/content/dam/honor/global/products/smartphone/honor-200/product/imgs/section-cmf/honor200-cmf-phone-blue@2x.png",
+          "page_url": "https://www.honor.com/global/phones/honor-200/",
+          "colour": "Emerald Green",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://www-file.honor.com/content/dam/honor/global/products/smartphone/honor-200/product/imgs/section-cmf/honor200-cmf-phone-white@2x.png",
+          "page_url": "https://www.honor.com/global/phones/honor-200/",
+          "colour": "Moonlight White",
+          "angle": "back"
+        }
+      ]
+    },
+    {
+      "slug": "oneplus-13",
+      "images": [
+        {
+          "source_url": "https://www.oneplus.com/content/dam/oneplus/2025/product-station/13/images/images-3d-black-1-794fba.png",
+          "page_url": "https://www.oneplus.com/sg/13",
+          "colour": "Black Eclipse",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://www.oneplus.com/content/dam/oneplus/2025/product-station/13/images/images-3d-blue-1-f70581.png",
+          "page_url": "https://www.oneplus.com/sg/13",
+          "colour": "Midnight Ocean",
+          "angle": "back"
+        },
+        {
+          "source_url": "https://www.oneplus.com/content/dam/oneplus/2025/product-station/13/images/images-3d-white-1-cd1f11.png",
+          "page_url": "https://www.oneplus.com/sg/13",
+          "colour": "Arctic Dawn",
+          "angle": "back"
+        }
+      ]
+    },
+    {
+      "slug": "huawei-pura-80",
+      "images": [
+        {
+          "source_url": "https://consumer.huawei.com/dam/content/dam/huawei-cbg-site/common/mkt/pdp/phones/pura80/images/kv/kv-img.jpg",
+          "page_url": "https://consumer.huawei.com/en/phones/pura80/",
+          "colour": "",
+          "angle": "hero"
+        },
+        {
+          "source_url": "https://consumer.huawei.com/content/dam/huawei-cbg-site/common/mkt/pdp/phones/pura80/list-gold.png",
+          "page_url": "https://consumer.huawei.com/en/phones/pura80/",
+          "colour": "Frosted Gold",
+          "angle": "angle"
+        },
+        {
+          "source_url": "https://consumer.huawei.com/dam/content/dam/huawei-cbg-site/common/mkt/pdp/phones/pura80/images/design/camera-colour.png",
+          "page_url": "https://consumer.huawei.com/en/phones/pura80/",
+          "colour": "Frosted Gold",
+          "angle": "back"
+        }
+      ]
+    }
+  ]
+}

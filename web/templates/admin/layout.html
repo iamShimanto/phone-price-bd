@@ -1,0 +1,151 @@
+{{define "admin_layout"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<meta name="description" content="{{.Description}}">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="/static/css/app.css">
+<style>
+  :root {
+    --admin-sidebar: #0B120E;
+    --admin-sidebar-ink: #C9D4CC;
+    --admin-sidebar-active: #0A6B4E;
+  }
+  body.admin { background: #F7F6F2; color: #0B120E; margin: 0; }
+  .admin-shell { display: flex; min-height: 100vh; }
+  .admin-sidebar {
+    width: 172px; flex: 0 0 172px; background: var(--admin-sidebar);
+    color: var(--admin-sidebar-ink); padding: 20px 0; position: sticky; top: 0; height: 100vh;
+  }
+  .admin-sidebar .admin-brand { display: block; padding: 0 16px 18px; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.05rem; }
+  .admin-sidebar .admin-brand small { display: block; color: #C6A15B; font-weight: 400; font-size: .78rem; margin-top: 2px; }
+  .admin-sidebar nav a {
+    display: block; padding: 9px 16px; color: var(--admin-sidebar-ink);
+    text-decoration: none; font-size: .92rem; border-left: 3px solid transparent;
+  }
+  .admin-sidebar nav a:hover { background: #131A16; color: #fff; }
+  .admin-sidebar nav a.active { background: var(--admin-sidebar-active); color: #fff; border-left-color: #C6A15B; }
+  .admin-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .admin-topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 24px; background: #fff; border-bottom: 1px solid #E7E3D8;
+  }
+  .admin-topbar .admin-user { color: #6E7D73; font-size: .92rem; }
+  .admin-topbar .admin-user strong { color: #0B120E; }
+  .admin-topbar .admin-user .role { color: #C6A15B; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+  .admin-content { padding: 24px; max-width: 1100px; width: 100%; margin: 0 auto; }
+  .admin-content h1 { margin: 0 0 4px; font-size: 1.5rem; }
+  .admin-content .lede { color: #6E7D73; margin: 0 0 20px; }
+  .admin-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .admin-card { background: #fff; border: 1px solid #E7E3D8; border-radius: 14px; padding: 14px 16px; }
+  .admin-card .num { font-size: 1.6rem; font-weight: 700; color: #0A6B4E; }
+  .admin-card .label { color: #6E7D73; font-size: .85rem; }
+  .admin-panel { background: #fff; border: 1px solid #E7E3D8; border-radius: 14px; padding: 18px 20px; margin-bottom: 24px; }
+  .admin-panel h2 { margin: 0 0 12px; font-size: 1.1rem; }
+  .admin-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  .admin-table th, .admin-table td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #E7E3D8; vertical-align: top; }
+  .admin-table th { color: #6E7D73; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
+  .admin-table td.num, .admin-table th.num { font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .admin-form label { display: block; font-size: .88rem; color: #6E7D73; margin: 12px 0 4px; }
+  .admin-form input[type=text], .admin-form input[type=number], .admin-form input[type=password],
+  .admin-form select, .admin-form textarea {
+    width: 100%; max-width: 520px; padding: 9px 11px; font: inherit; font-size: .95rem;
+    border: 1px solid #E7E3D8; border-radius: 9px; background: #fff; color: #0B120E; box-sizing: border-box;
+  }
+  .admin-form .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .admin-form .row > div { flex: 1; min-width: 180px; }
+  .admin-form .actions { margin-top: 18px; display: flex; gap: 10px; align-items: center; }
+  .form-error { background: #FFF1F1; color: #C81E25; border: 1px solid #F3C2C2; border-radius: 9px; padding: 10px 12px; margin: 0 0 16px; font-size: .92rem; }
+  .form-note { color: #6E7D73; font-size: .85rem; margin-top: 6px; }
+  .admin-login { max-width: 380px; margin: 8vh auto 0; }
+  .admin-login h1 { text-align: center; }
+  .admin-login .lede { text-align: center; }
+  .status-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .8rem; background: #E8F3EE; color: #0A6B4E; }
+  .status-pill.discontinued { background: #FFF1F1; color: #C81E25; }
+  .status-pill.upcoming { background: #FBF3DE; color: #92580A; }
+  .pager { display: flex; gap: 14px; align-items: center; margin-top: 14px; color: #6E7D73; font-size: .9rem; }
+  .muted { color: #6E7D73; }
+  #admin-toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 140%);
+    background: #0B120E; color: #fff; padding: 11px 18px; border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(11, 18, 14, .25); opacity: 0; transition: transform .25s ease, opacity .25s ease;
+    z-index: 50; font-size: .92rem; max-width: 90vw; text-align: center;
+  }
+  #admin-toast.show { transform: translate(-50%, 0); opacity: 1; }
+  @media (max-width: 720px) {
+    .admin-shell { flex-direction: column; }
+    .admin-sidebar { width: 100%; flex: none; height: auto; position: static; padding: 10px 0; }
+    .admin-sidebar nav { display: flex; flex-wrap: wrap; }
+    .admin-sidebar nav a { border-left: 0; border-bottom: 3px solid transparent; }
+    .admin-sidebar nav a.active { border-bottom-color: #C6A15B; }
+  }
+</style>
+</head>
+<body class="admin">
+<div class="admin-shell">
+  {{if .User}}
+  <aside class="admin-sidebar">
+    <a class="admin-brand" href="/admin">ByteFlyo Shop<small>Admin</small></a>
+    <nav aria-label="Admin">
+      <a href="/admin" data-nav="/admin">Dashboard</a>
+      <a href="/admin/models" data-nav="/admin/models">Models</a>
+      <a href="/admin/prices" data-nav="/admin/prices">Prices</a>
+      <a href="/admin/brands" data-nav="/admin/brands">Brands</a>
+      <a href="/admin/featured" data-nav="/admin/featured">Featured</a>
+      <a href="/admin/upcoming" data-nav="/admin/upcoming">Upcoming</a>
+      <a href="/admin/guides" data-nav="/admin/guides">Guides</a>
+      <a href="/admin/media" data-nav="/admin/media">Media</a>
+      <a href="/admin/users" data-nav="/admin/users">Users</a>
+      <a href="/admin/settings" data-nav="/admin/settings">Settings</a>
+      <a href="/admin/activity" data-nav="/admin/activity">Activity Log</a>
+    </nav>
+  </aside>
+  {{end}}
+  <div class="admin-main">
+    {{if .User}}
+    <header class="admin-topbar">
+      <span class="admin-user">Signed in as <strong>{{.User.Username}}</strong> <span class="role">{{.User.Role}}</span></span>
+      <span style="display:flex; gap:10px; align-items:center;">
+        <a class="btn btn-ghost btn-small" href="/">View site</a>
+        <form method="post" action="/admin/logout" style="margin:0;">
+          <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+          <button class="btn btn-small" type="submit">Sign out</button>
+        </form>
+      </span>
+    </header>
+    {{end}}
+    <main class="admin-content">
+      {{block "content" .}}{{end}}
+    </main>
+  </div>
+</div>
+
+<div id="admin-toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  // Toast: reads ?toast= from the URL (set by redirects after admin writes).
+  var params = new URLSearchParams(window.location.search);
+  var msg = params.get("toast");
+  var el = document.getElementById("admin-toast");
+  if (msg && el) {
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(function () { el.classList.remove("show"); }, 4000);
+    params.delete("toast");
+    var qs = params.toString();
+    history.replaceState(null, "", window.location.pathname + (qs ? "?" + qs : ""));
+  }
+  // Highlight the current section in the sidebar.
+  var path = window.location.pathname;
+  document.querySelectorAll("[data-nav]").forEach(function (a) {
+    var nav = a.getAttribute("data-nav");
+    if (nav === "/admin" ? path === "/admin" : path === nav || path.indexOf(nav + "/") === 0) {
+      a.classList.add("active");
+    }
+  });
+})();
+</script>
+</body>
+</html>{{end}}

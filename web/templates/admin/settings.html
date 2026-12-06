@@ -1,0 +1,29 @@
+{{define "content"}}
+<h1>Settings</h1>
+<p class="lede">Site-wide settings. Only super admins can change these.</p>
+
+{{if .Data.Error}}<p class="form-error">{{.Data.Error}}</p>{{end}}
+
+<div class="admin-panel">
+  <form method="post" action="/admin/settings" class="admin-form">
+    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+    <label for="site_name">Site name</label>
+    <input type="text" id="site_name" name="site_name" value="{{.Data.SiteName}}" required maxlength="100">
+    <label for="site_tagline">Site tagline</label>
+    <input type="text" id="site_tagline" name="site_tagline" value="{{.Data.SiteTagline}}" maxlength="200">
+    <label for="ga_id">Google Analytics ID (optional)</label>
+    <input type="text" id="ga_id" name="ga_id" value="{{.Data.GAID}}" placeholder="G-XXXXXXXXXX" maxlength="32">
+    <p class="form-note">A GA4 measurement ID, e.g. G-XXXXXXXXXX. Leave empty to disable analytics.</p>
+    <div style="margin-top:16px;">
+      <label style="display:flex; gap:8px; align-items:center; margin:0 0 8px;">
+        <input type="checkbox" name="ads_enabled" value="1" {{if .Data.AdsEnabled}}checked{{end}}> Ads enabled
+      </label>
+      <label style="display:flex; gap:8px; align-items:center; margin:0;">
+        <input type="checkbox" name="maintenance" value="1" {{if .Data.Maintenance}}checked{{end}}> Maintenance mode
+      </label>
+      <p class="form-note">Maintenance mode hides the public site from visitors while admins keep working.</p>
+    </div>
+    <div class="actions"><button class="btn" type="submit">Save settings</button></div>
+  </form>
+</div>
+{{end}}

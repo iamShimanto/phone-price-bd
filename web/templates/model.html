@@ -1,0 +1,146 @@
+{{define "content"}}
+{{with .Data}}
+{{with .Model}}
+<nav class="wrap breadcrumbs" aria-label="Breadcrumb">
+  <a href="/">Home</a> <span>›</span>
+  <a href="/brand/{{.BrandSlug}}">{{.Brand}}</a> <span>›</span>
+  <span>{{.Name}}</span>
+</nav>
+
+<section class="wrap model-hero">
+  <div class="model-head">
+    <p class="eyebrow">{{.Brand}}{{if .LaunchYear}} · {{.LaunchYear}}{{end}}</p>
+    <h1>{{.Brand}} {{.Name}}</h1>
+    {{if eq .Status "discontinued"}}<span class="badge badge-red">Discontinued</span>
+    {{else if eq .Status "upcoming"}}<span class="badge badge-amber">Upcoming</span>
+    {{else}}<span class="badge badge-green">Live</span>{{end}}
+  </div>
+  <div class="model-actions">
+    <a class="btn" href="/compare?a={{.Slug}}">Compare this phone</a>
+    {{if .SourceURL}}<a class="btn btn-ghost" href="{{.SourceURL}}" target="_blank" rel="noopener">View source ↗</a>{{end}}
+  </div>
+</section>
+
+<section class="wrap model-grid">
+  <div class="model-main">
+    {{if $.Data.Images}}
+    {{$primary := primaryImage $.Data.Images}}
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js"></script>
+    <div class="card gallery-card" x-data="{ active: {{primaryIndex $.Data.Images}} }">
+      <style>
+        .gallery-card { padding: 16px; }
+        .gallery-main img { display: block; width: 100%; height: auto; border-radius: 12px; background: var(--line); }
+        .gallery-thumbs { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+        .gallery-thumb { padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden; background: none; cursor: pointer; line-height: 0; }
+        .gallery-thumb.active { border-color: var(--green); }
+        .gallery-thumb img { display: block; width: 72px; height: auto; border-radius: 8px; }
+        .gallery-empty { text-align: center; padding: 28px 16px; color: var(--muted); }
+        .gallery-empty-title { font-weight: 600; color: var(--ink); margin: 0 0 4px; }
+        .gallery-count { margin: 10px 0 0; }
+      </style>
+      <div class="gallery-main">
+        <img x-ref="main" src="{{(imageURLs $primary).large}}"
+          srcset="{{(imageURLs $primary).thumb}} 320w, {{(imageURLs $primary).medium}} 800w, {{(imageURLs $primary).large}} {{imgWidth $primary}}w"
+          sizes="(max-width: 720px) 100vw, 800px"
+          {{if imgWidth $primary}}width="{{imgWidth $primary}}" height="{{imgHeight $primary}}"{{end}}
+          alt="{{imageAlt .Brand .Name $primary}}"
+          loading="eager" fetchpriority="high">
+      </div>
+      <div class="gallery-thumbs" role="group" aria-label="Photos">
+        {{range $i, $img := $.Data.Images}}
+        {{$urls := imageURLs $img}}
+        <button type="button" class="gallery-thumb" :class="{ 'active': active === {{$i}} }"
+          @click="active = {{$i}}; $refs.main.src = $el.dataset.large; $refs.main.srcset = $el.dataset.srcset; $refs.main.alt = $el.dataset.alt; if ($el.dataset.width) { $refs.main.width = $el.dataset.width; $refs.main.height = $el.dataset.height; }"
+          :aria-pressed="active === {{$i}}"
+          data-large="{{$urls.large}}"
+          data-srcset="{{$urls.thumb}} 320w, {{$urls.medium}} 800w, {{$urls.large}} {{imgWidth $img}}w"
+          data-alt="{{imageAlt $.Data.Model.Brand $.Data.Model.Name $img}}"
+          data-width="{{imgWidth $img}}" data-height="{{imgHeight $img}}"
+          aria-label="Photo {{add $i 1}}{{if $img.Colour}} — {{$img.Colour}}{{end}}">
+          <img src="{{$urls.thumb}}" alt="{{imageAlt $.Data.Model.Brand $.Data.Model.Name $img}}"
+            width="320" {{if imgThumbHeight $img}}height="{{imgThumbHeight $img}}"{{end}} loading="lazy">
+        </button>
+        {{end}}
+      </div>
+      <p class="fineprint gallery-count">{{len $.Data.Images}} photo{{if gt (len $.Data.Images) 1}}s{{end}}</p>
+    </div>
+    {{else}}
+    <div class="card gallery-empty">
+      <p class="gallery-empty-title">No photos yet</p>
+      <p class="fineprint">Photos for this model have not been added yet.</p>
+    </div>
+    {{end}}
+
+    {{if .VariantList}}
+    <div class="card variant-card">
+      <h2>Choose a variant</h2>
+      <div class="variant-pills" role="group" aria-label="Variants">
+        {{range .VariantList}}
+        <button type="button" class="pill{{if and $.Data.Selected (eq .Variant $.Data.Selected.Variant)}} active{{end}}"
+          hx-get="/phone/{{$.Data.Model.Slug}}/variant?v={{.Variant}}" hx-target="#variant-prices" hx-swap="innerHTML">{{.Variant}}</button>
+        {{end}}
+      </div>
+      <div id="variant-prices">
+        {{template "variant" (variantView $.Data.Model $.Data.Selected)}}
+      </div>
+    </div>
+    {{else}}
+    <div class="card">
+      <h2>Price</h2>
+      <p class="price-note">{{if eq .Status "discontinued"}}This model is discontinued — there is no live price.{{else}}No variant has a verified price yet — price on request.{{end}}</p>
+    </div>
+    {{end}}
+
+    <div class="card">
+      <h2>Key specifications</h2>
+      <dl class="spec-list">
+        {{if .Chipset}}<div><dt>Chipset</dt><dd>{{.Chipset}}</dd></div>{{end}}
+        {{if .Display}}<div><dt>Display</dt><dd>{{.Display}}</dd></div>{{end}}
+        {{if .Battery}}<div><dt>Battery</dt><dd>{{.Battery}}</dd></div>{{end}}
+        {{if .MainCamera}}<div><dt>Main camera</dt><dd>{{.MainCamera}}</dd></div>{{end}}
+        {{if .Variants}}<div><dt>Variants</dt><dd>{{.Variants}}</dd></div>{{end}}
+        {{if .LaunchYear}}<div><dt>Launched</dt><dd>{{.LaunchYear}}</dd></div>{{end}}
+        <div><dt>Status</dt><dd>{{.Status}}</dd></div>
+      </dl>
+      <p class="fineprint">Specifications are listed as published by the brand or the source. No ratings or pros and cons are shown — they are opinions, not data.</p>
+    </div>
+
+    {{if $.Data.History}}
+    <div class="card">
+      <h2>Price history</h2>
+      {{if $.Data.ChartSVG}}
+      <div class="chart-wrap">{{$.Data.ChartSVG}}</div>
+      {{end}}
+      <table class="history-table">
+        <thead><tr><th>Date</th><th>Variant</th><th>Official</th><th>Unofficial</th></tr></thead>
+        <tbody>
+        {{range $.Data.History}}
+          <tr><td>{{formatDate .RecordedAt}}</td><td>{{.Variant}}</td><td>{{formatBDT .Official}}</td><td>{{formatBDT .Unofficial}}</td></tr>
+        {{end}}
+        </tbody>
+      </table>
+    </div>
+    {{end}}
+  </div>
+
+  <aside class="model-side">
+    <div class="card side-card">
+      <h2>At a glance</h2>
+      <dl class="spec-list compact">
+        {{if .Chipset}}<div><dt>Chipset</dt><dd>{{.Chipset}}</dd></div>{{end}}
+        {{if .Display}}<div><dt>Display</dt><dd>{{.Display}}</dd></div>{{end}}
+        {{if .Battery}}<div><dt>Battery</dt><dd>{{.Battery}}</dd></div>{{end}}
+        {{if .MainCamera}}<div><dt>Camera</dt><dd>{{.MainCamera}}</dd></div>{{end}}
+      </dl>
+      <a class="btn btn-block" href="/brand/{{.BrandSlug}}">More {{.Brand}} phones →</a>
+    </div>
+    <div class="card side-card">
+      <h2>How prices are verified</h2>
+      <p>Every price is checked against its listed source and dated. A missing price means it has not been verified — it is never estimated or copied from an unverified listing.</p>
+      {{if .CheckedAt.Valid}}<p class="fineprint">Last checked: {{formatDate .CheckedAt}}</p>{{end}}
+    </div>
+  </aside>
+</section>
+{{end}}
+{{end}}
+{{end}}

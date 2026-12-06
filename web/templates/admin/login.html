@@ -1,0 +1,18 @@
+{{define "content"}}
+<div class="admin-login">
+  <h1>Admin sign in</h1>
+  <p class="lede">ByteFlyo Shop — staff only.</p>
+  {{if .Data.Error}}<p class="form-error">{{.Data.Error}}</p>{{end}}
+  <form class="admin-form" method="post" action="/admin/login">
+    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+    <label for="username">Username</label>
+    <input type="text" id="username" name="username" value="{{.Data.Username}}" autocomplete="username" autofocus required>
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" autocomplete="current-password" required>
+    <div class="actions">
+      <button class="btn" type="submit">Sign in</button>
+    </div>
+    <p class="form-note">Five failed sign-ins lock the account for 15 minutes.</p>
+  </form>
+</div>
+{{end}}

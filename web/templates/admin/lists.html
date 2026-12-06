@@ -1,0 +1,116 @@
+{{define "content"}}
+<h1>Lists</h1>
+<p class="lede">Curated phone lists — budget, best and featured — shown on the public site.</p>
+
+{{if .Data.Error}}<p class="form-error">{{.Data.Error}}</p>{{end}}
+
+<div class="admin-panel">
+  <h2>Create a list</h2>
+  <form method="post" action="/admin/lists" class="admin-form">
+    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+    <input type="hidden" name="action" value="create_list">
+    <div class="row">
+      <div>
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title" placeholder="e.g. Best phones under ৳30,000" required maxlength="200">
+      </div>
+      <div>
+        <label for="kind">Kind</label>
+        <select id="kind" name="kind">
+          <option value="budget">Budget</option>
+          <option value="best">Best</option>
+          <option value="featured">Featured</option>
+        </select>
+      </div>
+      <div>
+        <label for="max_price">Maximum price (BDT, optional)</label>
+        <input type="number" id="max_price" name="max_price" min="1" step="1" placeholder="30000">
+      </div>
+    </div>
+    <p class="form-note">The URL slug is generated from the title. The list appears at /budget/&lt;slug&gt;.</p>
+    <div class="actions"><button class="btn" type="submit">Create list</button></div>
+  </form>
+</div>
+
+<div class="admin-panel">
+  <h2>All lists</h2>
+  {{if .Data.Lists}}
+  <table class="admin-table">
+    <thead><tr><th>Title</th><th>Slug</th><th>Kind</th><th>Max price</th><th></th></tr></thead>
+    <tbody>
+      {{range .Data.Lists}}
+      <tr>
+        <td>{{.Title}}</td>
+        <td>{{.Slug}}</td>
+        <td>{{.Kind}}</td>
+        <td class="num">{{formatBDT .MaxPrice}}</td>
+        <td><a href="/admin/lists?list={{.Slug}}">Manage</a> · <a href="/budget/{{.Slug}}">View</a></td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">No lists yet. Create the first one above.</p>
+  {{end}}
+</div>
+
+{{if .Data.Selected}}
+<div class="admin-panel">
+  <h2>Items in “{{.Data.Selected.Title}}”</h2>
+  <form method="post" action="/admin/lists" class="admin-form" style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px;">
+    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+    <input type="hidden" name="action" value="add_item">
+    <input type="hidden" name="list_id" value="{{.Data.Selected.ID}}">
+    <div>
+      <label for="model_slug">Model slug</label>
+      <input type="text" id="model_slug" name="model_slug" placeholder="e.g. samsung-galaxy-a56-5g" required>
+    </div>
+    <button class="btn" type="submit">Add model</button>
+  </form>
+  {{if .Data.Items}}
+  <table class="admin-table">
+    <thead><tr><th>#</th><th>Model</th><th>Official</th><th>Unofficial</th><th>Order</th><th></th></tr></thead>
+    <tbody>
+      {{range .Data.Items}}
+      <tr>
+        <td class="num">{{add .Position 1}}</td>
+        <td><a href="/phone/{{.ModelSlug}}">{{.Brand}} {{.Name}}</a></td>
+        <td class="num">{{formatBDT .Official}}</td>
+        <td class="num">{{formatBDT .Unofficial}}</td>
+        <td>
+          <form method="post" action="/admin/lists" style="display:inline; margin:0;">
+            <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+            <input type="hidden" name="action" value="move">
+            <input type="hidden" name="list_id" value="{{$.Data.Selected.ID}}">
+            <input type="hidden" name="model_id" value="{{.ModelID}}">
+            <input type="hidden" name="dir" value="up">
+            <button class="btn btn-small" type="submit" title="Move up">↑</button>
+          </form>
+          <form method="post" action="/admin/lists" style="display:inline; margin:0;">
+            <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+            <input type="hidden" name="action" value="move">
+            <input type="hidden" name="list_id" value="{{$.Data.Selected.ID}}">
+            <input type="hidden" name="model_id" value="{{.ModelID}}">
+            <input type="hidden" name="dir" value="down">
+            <button class="btn btn-small" type="submit" title="Move down">↓</button>
+          </form>
+        </td>
+        <td>
+          <form method="post" action="/admin/lists" style="margin:0;">
+            <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+            <input type="hidden" name="action" value="remove_item">
+            <input type="hidden" name="list_id" value="{{$.Data.Selected.ID}}">
+            <input type="hidden" name="model_id" value="{{.ModelID}}">
+            <button class="btn btn-small" type="submit">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">This list has no models yet. Add one above.</p>
+  {{end}}
+</div>
+{{end}}
+{{end}}

@@ -1,0 +1,20 @@
+{{define "content"}}
+{{with .Data}}
+<section class="wrap page-head">
+  <p class="eyebrow">Curated list</p>
+  <h1>{{.Title}}</h1>
+  <p class="page-sub">{{formatNum .Total}} phones · Prices verified from listed sources, in Bangladeshi Taka (৳).</p>
+</section>
+
+<section class="wrap section">
+  {{if .Models}}
+  <div class="card-grid">
+    {{range .Models}}{{template "model-card" .}}{{end}}
+  </div>
+  {{else}}
+  <p class="empty">This list is empty for now — phones are added once their prices are verified.</p>
+  {{end}}
+  <p class="fineprint">Prices change often. The price shown is the latest verified price; always confirm with the seller before you pay.</p>
+</section>
+{{end}}
+{{end}}

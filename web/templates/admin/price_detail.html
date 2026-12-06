@@ -1,0 +1,36 @@
+{{define "content"}}
+<h1>{{.Data.Model.Brand}} {{.Data.Model.Name}} — price history</h1>
+<p class="lede">
+  <a href="/phone/{{.Data.Model.Slug}}">View on site</a> ·
+  <a href="/admin/models/{{.Data.Model.Slug}}/edit">Edit model</a> ·
+  <a href="/admin/prices">All prices</a>
+</p>
+
+<div class="admin-cards">
+  <div class="admin-card"><div class="num">{{formatBDT .Data.Model.Official}}</div><div class="label">Current official (base variant)</div></div>
+  <div class="admin-card"><div class="num">{{formatBDT .Data.Model.Unofficial}}</div><div class="label">Current unofficial (base variant)</div></div>
+  <div class="admin-card"><div class="num"><span class="status-pill {{.Data.Model.Status}}">{{.Data.Model.Status}}</span></div><div class="label">Status</div></div>
+  <div class="admin-card"><div class="num">{{formatDate .Data.Model.CheckedAt}}</div><div class="label">Last checked</div></div>
+</div>
+
+<div class="admin-panel">
+  <h2>Price history (newest first)</h2>
+  {{if .Data.History}}
+  <table class="admin-table">
+    <thead><tr><th>Recorded</th><th>Variant</th><th>Official</th><th>Unofficial</th></tr></thead>
+    <tbody>
+      {{range .Data.History}}
+      <tr>
+        <td>{{formatDate .RecordedAt}}</td>
+        <td>{{if .Variant}}{{.Variant}}{{else}}—{{end}}</td>
+        <td class="num">{{formatBDT .Official}}</td>
+        <td class="num">{{formatBDT .Unofficial}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">No price history for this model yet — record a price from the <a href="/admin/prices">Prices</a> page or the model edit form.</p>
+  {{end}}
+</div>
+{{end}}

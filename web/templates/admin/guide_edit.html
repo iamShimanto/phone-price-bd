@@ -1,0 +1,31 @@
+{{define "content"}}
+<h1>{{if .Data.IsNew}}New guide{{else}}Edit guide{{end}}</h1>
+<p class="lede">{{if .Data.IsNew}}Write a new buying guide. It stays a draft until you publish it.{{else}}Edit “{{.Data.Guide.Title}}”.{{end}}</p>
+
+{{if .Data.Error}}<p class="form-error">{{.Data.Error}}</p>{{end}}
+
+<div class="admin-panel">
+  <form method="post" action="/admin/guides/{{if .Data.IsNew}}new{{else}}{{.Data.Guide.Slug}}{{end}}/edit" class="admin-form">
+    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+    <label for="title">Title</label>
+    <input type="text" id="title" name="title" value="{{.Data.Guide.Title}}" placeholder="e.g. How to choose a phone under ৳30,000" required maxlength="200">
+    {{if .Data.IsNew}}
+    <label for="slug">Slug (optional — generated from the title if left empty)</label>
+    <input type="text" id="slug" name="slug" value="{{.Data.Guide.Slug}}" placeholder="e.g. choose-phone-under-30000" maxlength="200">
+    {{else}}
+    <p class="form-note">Slug: <strong>{{.Data.Guide.Slug}}</strong> — the public URL is /guide/{{.Data.Guide.Slug}}. The slug cannot be changed after creation.</p>
+    {{end}}
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="draft" {{if eq .Data.Guide.Status "draft"}}selected{{end}}>Draft — hidden from the public site</option>
+      <option value="published" {{if eq .Data.Guide.Status "published"}}selected{{end}}>Published — visible on the public site</option>
+    </select>
+    <label for="body">Body</label>
+    <textarea id="body" name="body" rows="20" placeholder="Write the guide here. Blank lines separate paragraphs.">{{.Data.Guide.Body}}</textarea>
+    <div class="actions">
+      <button class="btn" type="submit">{{if .Data.IsNew}}Create guide{{else}}Save guide{{end}}</button>
+      <a class="btn btn-ghost" href="/admin/guides">Back to guides</a>
+    </div>
+  </form>
+</div>
+{{end}}

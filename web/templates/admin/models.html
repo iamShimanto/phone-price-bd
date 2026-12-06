@@ -1,0 +1,61 @@
+{{define "content"}}
+<h1>Models</h1>
+<p class="lede">{{formatNum .Data.Total}} models</p>
+
+<div class="admin-panel">
+  <form method="get" action="/admin/models" class="admin-form" style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+    <div>
+      <label for="q">Search</label>
+      <input type="text" id="q" name="q" value="{{.Data.Query}}" placeholder="Model or brand name">
+    </div>
+    <div>
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="" {{if eq .Data.Status ""}}selected{{end}}>All statuses</option>
+        <option value="live" {{if eq .Data.Status "live"}}selected{{end}}>Live</option>
+        <option value="discontinued" {{if eq .Data.Status "discontinued"}}selected{{end}}>Discontinued</option>
+        <option value="upcoming" {{if eq .Data.Status "upcoming"}}selected{{end}}>Upcoming</option>
+      </select>
+    </div>
+    <div>
+      <label for="brand">Brand</label>
+      <select id="brand" name="brand">
+        <option value="" {{if eq .Data.Brand ""}}selected{{end}}>All brands</option>
+        {{range .Data.Brands}}
+        <option value="{{.Slug}}" {{if eq $.Data.Brand .Slug}}selected{{end}}>{{.Name}} ({{.Count}})</option>
+        {{end}}
+      </select>
+    </div>
+    <button class="btn" type="submit">Filter</button>
+  </form>
+</div>
+
+<div class="admin-panel">
+  {{if .Data.Models}}
+  <table class="admin-table">
+    <thead><tr><th>Model</th><th>Brand</th><th>Year</th><th>Status</th><th>Official</th><th>Unofficial</th><th>Last checked</th><th></th></tr></thead>
+    <tbody>
+      {{range .Data.Models}}
+      <tr>
+        <td><a href="/phone/{{.Slug}}">{{.Name}}</a></td>
+        <td>{{.Brand}}</td>
+        <td>{{if .LaunchYear}}{{.LaunchYear}}{{else}}—{{end}}</td>
+        <td><span class="status-pill {{.Status}}">{{.Status}}</span></td>
+        <td class="num">{{formatBDT .Official}}</td>
+        <td class="num">{{formatBDT .Unofficial}}</td>
+        <td>{{formatDate .CheckedAt}}</td>
+        <td><a href="/admin/models/{{.Slug}}/edit">Edit</a> · <a href="/admin/prices/{{.Slug}}">History</a></td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  <div class="pager">
+    {{if gt .Data.Page 1}}<a href="/admin/models?q={{.Data.Query}}&amp;status={{.Data.Status}}&amp;brand={{.Data.Brand}}&amp;page={{sub .Data.Page 1}}">← Previous</a>{{end}}
+    <span>Page {{.Data.Page}} of {{.Data.Pages}}</span>
+    {{if lt .Data.Page .Data.Pages}}<a href="/admin/models?q={{.Data.Query}}&amp;status={{.Data.Status}}&amp;brand={{.Data.Brand}}&amp;page={{add .Data.Page 1}}">Next →</a>{{end}}
+  </div>
+  {{else}}
+  <p class="muted">No models match this filter.</p>
+  {{end}}
+</div>
+{{end}}

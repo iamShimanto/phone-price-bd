@@ -1,0 +1,77 @@
+{{define "content"}}
+<h1>Upcoming phones</h1>
+<p class="lede">Phones expected to launch in Bangladesh. Mark a phone live once it launches.</p>
+
+{{if .Data.Error}}<p class="form-error">{{.Data.Error}}</p>{{end}}
+
+<div class="admin-panel">
+  <h2>{{if .Data.Edit}}Edit upcoming phone{{else}}Add an upcoming phone{{end}}</h2>
+  <form method="post" action="/admin/upcoming" class="admin-form">
+    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+    <input type="hidden" name="action" value="save">
+    {{if .Data.Edit}}<input type="hidden" name="id" value="{{.Data.Edit.ID}}">{{end}}
+    <div class="row">
+      <div>
+        <label for="name">Phone name</label>
+        <input type="text" id="name" name="name" value="{{if .Data.Edit}}{{.Data.Edit.Name}}{{end}}" placeholder="e.g. Galaxy S27" required maxlength="200">
+      </div>
+      <div>
+        <label for="brand">Brand</label>
+        <input type="text" id="brand" name="brand" value="{{if .Data.Edit}}{{.Data.Edit.Brand}}{{end}}" placeholder="e.g. Samsung" maxlength="100">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="expected_date">Expected date</label>
+        <input type="text" id="expected_date" name="expected_date" value="{{if .Data.Edit}}{{.Data.Edit.Expected}}{{end}}" placeholder="e.g. Feb 2027" maxlength="100">
+      </div>
+      <div>
+        <label for="price_range">Expected price range</label>
+        <input type="text" id="price_range" name="price_range" value="{{if .Data.Edit}}{{.Data.Edit.PriceRange}}{{end}}" placeholder="e.g. ৳90,000–110,000" maxlength="100">
+      </div>
+      <div>
+        <label for="model_slug">Linked model slug (optional)</label>
+        <input type="text" id="model_slug" name="model_slug" placeholder="e.g. samsung-galaxy-s27" maxlength="200">
+        <p class="form-note">Link the live model page once the phone exists in Models.</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" type="submit">{{if .Data.Edit}}Save changes{{else}}Add upcoming phone{{end}}</button>
+      {{if .Data.Edit}}<a class="btn btn-ghost" href="/admin/upcoming">Cancel</a>{{end}}
+    </div>
+  </form>
+</div>
+
+<div class="admin-panel">
+  {{if .Data.Rows}}
+  <table class="admin-table">
+    <thead><tr><th>Phone</th><th>Brand</th><th>Expected</th><th>Price range</th><th>Alerts</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {{range .Data.Rows}}
+      <tr>
+        <td>{{.Name}}</td>
+        <td>{{.Brand}}</td>
+        <td>{{if .Expected}}{{.Expected}}{{else}}—{{end}}</td>
+        <td>{{if .PriceRange}}{{.PriceRange}}{{else}}—{{end}}</td>
+        <td class="num">{{.Alerts}}</td>
+        <td><span class="status-pill {{.Status}}">{{.Status}}</span></td>
+        <td>
+          <a href="/admin/upcoming?edit={{.ID}}">Edit</a>
+          {{if eq .Status "expected"}}
+          · <form method="post" action="/admin/upcoming" style="display:inline; margin:0;">
+            <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+            <input type="hidden" name="action" value="mark_live">
+            <input type="hidden" name="id" value="{{.ID}}">
+            <button class="btn btn-small" type="submit">Mark live</button>
+          </form>
+          {{end}}
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">No upcoming phones yet. Add the first one above.</p>
+  {{end}}
+</div>
+{{end}}

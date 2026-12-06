@@ -1,0 +1,4 @@
+.env
+*.log
+phonepricebd
+cmd/seed-images/downloads/
