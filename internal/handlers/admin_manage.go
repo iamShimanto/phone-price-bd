@@ -126,13 +126,22 @@ type AdminList struct {
 
 // ListItemRow is one model in a list, in display order.
 type ListItemRow struct {
-	ModelID    int
-	ModelSlug  string
-	Brand      string
-	Name       string
-	Position   int
-	Official   *int
-	Unofficial *int
+	ModelID      int
+	ModelSlug    string
+	CategorySlug string
+	Brand        string
+	Name         string
+	Position     int
+	Official     *int
+	Unofficial   *int
+}
+
+// CanonicalPath mirrors store.Model.CanonicalPath for list rows.
+func (r ListItemRow) CanonicalPath() string {
+	if r.CategorySlug == "phones" || r.CategorySlug == "" {
+		return "/phone/" + r.ModelSlug
+	}
+	return "/product/" + r.ModelSlug
 }
 
 // ListsData drives lists.html.
@@ -180,11 +189,12 @@ func (h *Handler) loadAdminLists() ([]AdminList, error) {
 }
 
 func (h *Handler) loadListItems(listID int) ([]ListItemRow, error) {
-	rows, err := h.Store.DB.Query(`SELECT m.id, m.slug, b.name, m.name, li.position,
+	rows, err := h.Store.DB.Query(`SELECT m.id, m.slug, c.slug, b.name, m.name, li.position,
 		(SELECT v.official_price_bdt FROM variants v WHERE v.model_id=m.id ORDER BY v.id LIMIT 1),
 		(SELECT v.unofficial_price_bdt FROM variants v WHERE v.model_id=m.id ORDER BY v.id LIMIT 1)
 		FROM list_items li
 		JOIN models m ON m.id=li.model_id
+		JOIN categories c ON c.id=m.category_id
 		JOIN brands b ON b.id=m.brand_id
 		WHERE li.list_id=$1 ORDER BY li.position, m.name`, listID)
 	if err != nil {
@@ -195,7 +205,7 @@ func (h *Handler) loadListItems(listID int) ([]ListItemRow, error) {
 	for rows.Next() {
 		var it ListItemRow
 		var off, unoff sql.NullInt64
-		if err := rows.Scan(&it.ModelID, &it.ModelSlug, &it.Brand, &it.Name,
+		if err := rows.Scan(&it.ModelID, &it.ModelSlug, &it.CategorySlug, &it.Brand, &it.Name,
 			&it.Position, &off, &unoff); err != nil {
 			return nil, err
 		}

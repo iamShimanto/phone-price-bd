@@ -19,7 +19,7 @@
 //     DISTINCT storage payload is uploaded ONCE (variants with
 //     Reused=true share the original key, so the original bytes are
 //     uploaded once and the sizes point at that key — see gallery.go),
-//     one phone_images row is inserted (key = the large variant's key),
+//     one product_images row is inserted (key = the large variant's key),
 //     activity is logged and the admin is redirected with ?toast=.
 //
 // The preview token is "<rand-hex>.<hmac-hex>": rand is 16 crypto-random
@@ -242,7 +242,7 @@ func (h *Handler) mediaOverview(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	counts := map[int]int{}
-	if rows, err := h.Store.DB.Query(`SELECT model_id, count(*) FROM phone_images GROUP BY model_id`); err == nil {
+	if rows, err := h.Store.DB.Query(`SELECT model_id, count(*) FROM product_images GROUP BY model_id`); err == nil {
 		defer rows.Close()
 		for rows.Next() {
 			var id, n int
@@ -254,7 +254,7 @@ func (h *Handler) mediaOverview(w http.ResponseWriter, r *http.Request) {
 	// Primary (or first) image key per model, for the grid thumbnails.
 	thumbs := map[int]string{}
 	if rows, err := h.Store.DB.Query(`SELECT DISTINCT ON (model_id) model_id, image_key
-		FROM phone_images ORDER BY model_id, is_primary DESC, sort_order, id`); err == nil {
+		FROM product_images ORDER BY model_id, is_primary DESC, sort_order, id`); err == nil {
 		defer rows.Close()
 		for rows.Next() {
 			var id int
@@ -273,7 +273,7 @@ func (h *Handler) mediaOverview(w http.ResponseWriter, r *http.Request) {
 		}
 		row := MediaRow{Model: m, Count: n}
 		if key := thumbs[m.ID]; key != "" {
-			row.ThumbURL = imageURL(store.PhoneImage{Key: key})
+			row.ThumbURL = imageURL(store.ProductImage{Key: key})
 		}
 		data.Models = append(data.Models, row)
 	}
@@ -404,7 +404,7 @@ func (h *Handler) deleteImage(w http.ResponseWriter, r *http.Request, m *store.M
 // MediaModelData drives admin/media_model.html.
 type MediaModelData struct {
 	Model  *store.Model
-	Images []store.PhoneImage
+	Images []store.ProductImage
 	Error  string
 }
 
@@ -656,7 +656,7 @@ func (h *Handler) mediaUploadConfirm(w http.ResponseWriter, r *http.Request, m *
 		h.serverError(w, r, err)
 		return
 	}
-	alt := imageAlt(m.Brand, m.Name, store.PhoneImage{Colour: colour})
+	alt := imageAlt(m.Brand, m.Name, store.ProductImage{Colour: colour})
 	if err := h.Store.AddImage(m.ID, large.Key, colour, alt, source,
 		large.Width, large.Height, len(existing) == 0); err != nil {
 		h.renderMediaModel(w, r, m, "Could not save the photo: "+err.Error())

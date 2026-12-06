@@ -29,7 +29,7 @@
 // "large"). Each Variant carries its storage key, pixel dimensions,
 // encoded bytes and quality, so the admin upload handler can render a
 // before/after preview (original vs processed) before saving, and can
-// record width/height per size in phone_images. A size absent from the
+// record width/height per size in product_images. A size absent from the
 // map was not generated (original too small — serve the original).
 // A Variant with Reused == true holds the original bytes; the handler
 // should store it once (under "original/...") and point that size at

@@ -1,6 +1,6 @@
 {{define "content"}}
 <h1>{{.Data.Model.Brand}} {{.Data.Model.Name}} — photos</h1>
-<p class="lede"><a href="/phone/{{.Data.Model.Slug}}">View model page</a> · <a href="/admin/media">All media</a></p>
+<p class="lede"><a href="{{.Data.Model.CanonicalPath}}">View model page</a> · <a href="/admin/media">All media</a></p>
 
 {{if .Data.Error}}<div class="form-error">{{.Data.Error}}</div>{{end}}
 

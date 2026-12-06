@@ -1,7 +1,7 @@
 {{define "content"}}
 <h1>{{.Data.Model.Brand}} {{.Data.Model.Name}} — price history</h1>
 <p class="lede">
-  <a href="/phone/{{.Data.Model.Slug}}">View on site</a> ·
+  <a href="{{.Data.Model.CanonicalPath}}">View on site</a> ·
   <a href="/admin/models/{{.Data.Model.Slug}}/edit">Edit model</a> ·
   <a href="/admin/prices">All prices</a>
 </p>

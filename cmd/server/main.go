@@ -41,8 +41,13 @@ func main() {
 
 	// Public site.
 	mux.HandleFunc("/", h.Home)
+	// Product pages: /phone/{slug} stays canonical for phones (v1 URLs);
+	// /product/{slug} is the generic route every other category uses.
 	mux.HandleFunc("/phone/", h.ModelPage)
 	mux.HandleFunc("/phone/{slug}/variant", h.VariantFragment)
+	mux.HandleFunc("/product/", h.ModelPage)
+	mux.HandleFunc("/product/{slug}/variant", h.VariantFragment)
+	mux.HandleFunc("/category/", h.CategoryPage)
 	mux.HandleFunc("/brands", h.BrandIndex)
 	mux.HandleFunc("/brand/", h.BrandPage)
 	mux.HandleFunc("/budget/", h.BudgetList)

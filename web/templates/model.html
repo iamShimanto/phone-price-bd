@@ -16,7 +16,7 @@
     {{else}}<span class="badge badge-green">Live</span>{{end}}
   </div>
   <div class="model-actions">
-    <a class="btn" href="/compare?a={{.Slug}}">Compare this phone</a>
+    <a class="btn" href="/compare?a={{.Slug}}">Compare this product</a>
     {{if .SourceURL}}<a class="btn btn-ghost" href="{{.SourceURL}}" target="_blank" rel="noopener">View source ↗</a>{{end}}
   </div>
 </section>
@@ -77,7 +77,7 @@
       <div class="variant-pills" role="group" aria-label="Variants">
         {{range .VariantList}}
         <button type="button" class="pill{{if and $.Data.Selected (eq .Variant $.Data.Selected.Variant)}} active{{end}}"
-          hx-get="/phone/{{$.Data.Model.Slug}}/variant?v={{.Variant}}" hx-target="#variant-prices" hx-swap="innerHTML">{{.Variant}}</button>
+          hx-get="{{$.Data.Model.CanonicalPath}}/variant?v={{.Variant}}" hx-target="#variant-prices" hx-swap="innerHTML">{{.Variant}}</button>
         {{end}}
       </div>
       <div id="variant-prices">
@@ -94,12 +94,7 @@
     <div class="card">
       <h2>Key specifications</h2>
       <dl class="spec-list">
-        {{if .Chipset}}<div><dt>Chipset</dt><dd>{{.Chipset}}</dd></div>{{end}}
-        {{if .Display}}<div><dt>Display</dt><dd>{{.Display}}</dd></div>{{end}}
-        {{if .Battery}}<div><dt>Battery</dt><dd>{{.Battery}}</dd></div>{{end}}
-        {{if .MainCamera}}<div><dt>Main camera</dt><dd>{{.MainCamera}}</dd></div>{{end}}
-        {{if .Variants}}<div><dt>Variants</dt><dd>{{.Variants}}</dd></div>{{end}}
-        {{if .LaunchYear}}<div><dt>Launched</dt><dd>{{.LaunchYear}}</dd></div>{{end}}
+        {{range .SpecList}}<div><dt>{{.Label}}</dt><dd>{{.Value}}</dd></div>{{end}}
         <div><dt>Status</dt><dd>{{.Status}}</dd></div>
       </dl>
       <p class="fineprint">Specifications are listed as published by the brand or the source. No ratings or pros and cons are shown — they are opinions, not data.</p>
@@ -127,12 +122,9 @@
     <div class="card side-card">
       <h2>At a glance</h2>
       <dl class="spec-list compact">
-        {{if .Chipset}}<div><dt>Chipset</dt><dd>{{.Chipset}}</dd></div>{{end}}
-        {{if .Display}}<div><dt>Display</dt><dd>{{.Display}}</dd></div>{{end}}
-        {{if .Battery}}<div><dt>Battery</dt><dd>{{.Battery}}</dd></div>{{end}}
-        {{if .MainCamera}}<div><dt>Camera</dt><dd>{{.MainCamera}}</dd></div>{{end}}
+        {{range .TopSpecs 4}}<div><dt>{{.Label}}</dt><dd>{{.Value}}</dd></div>{{end}}
       </dl>
-      <a class="btn btn-block" href="/brand/{{.BrandSlug}}">More {{.Brand}} phones →</a>
+      <a class="btn btn-block" href="/brand/{{.BrandSlug}}">More from {{.Brand}} →</a>
     </div>
     <div class="card side-card">
       <h2>How prices are verified</h2>

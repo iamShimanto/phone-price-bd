@@ -76,6 +76,30 @@ When all 5 R2 vars are set, R2 is used. When `STORAGE=local`, local disk
 is used (dev only — production uses R2). Otherwise startup errors: live
 R2 upload needs Sir's R2 keys, which do not exist in this environment.
 
+## Categories — the site is NOT phones-only
+
+v1 launches with phones only, but the catalogue is category-extensible
+(migration `003_categories.sql`):
+
+- `categories` table — one row per category. v1 seeds only `phones`.
+  Adding laptops / PC accessories / anything else is **one INSERT row**,
+  then a data import. No schema, route or template change.
+- `models.category_id` + `models.specs JSONB` — generic per-category specs
+  (e.g. laptop CPU/RAM/Storage). Phone columns (chipset/display/battery/
+  camera) stay for phones; `Model.SpecList()` renders generic specs when
+  present and falls back to the phone columns otherwise.
+- URLs: `/phone/{slug}` stays canonical for phones; every other category
+  uses the generic `/product/{slug}` (`Model.CanonicalPath()`). Category
+  hub: `/category/{slug}` — one handler + template for all categories.
+- Images live in `product_images` (renamed from `phone_images`).
+- Admin → model edit has a category picker + a generic specs textarea
+  ("Label: value" per line). Compare renders the union of the selected
+  products' spec labels, so it works across categories too.
+
+To add a category later: `INSERT INTO categories ...`, import its models
+with that `category_id` (seed takes the category from its own data), and
+optionally add its lists. Nothing else.
+
 ## Deploy
 
 - Domain: **byteflyo.shop** (apex + www → Malaysia VPS 72.60.233.97).

@@ -2,7 +2,7 @@
 {{with .Data}}
 <section class="wrap page-head">
   <p class="eyebrow"><a href="/brands">All brands</a></p>
-  <h1>{{.Brand.Name}} phones price in Bangladesh</h1>
+  <h1>{{.Brand.Name}} price in Bangladesh</h1>
   <p class="page-sub">{{formatNum .Brand.Live}} live models · {{formatNum .Brand.Count}} models in total · {{formatNum .Total}} shown here</p>
 </section>
 
@@ -19,7 +19,7 @@
   </nav>
   {{end}}
   {{else}}
-  <p class="empty">No phones listed for {{.Brand.Name}} yet.</p>
+  <p class="empty">No products listed for {{.Brand.Name}} yet.</p>
   {{end}}
 </section>
 {{end}}

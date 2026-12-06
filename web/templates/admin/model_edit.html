@@ -1,6 +1,6 @@
 {{define "content"}}
 <h1>Edit {{.Data.Model.Brand}} {{.Data.Model.Name}}</h1>
-<p class="lede"><a href="/phone/{{.Data.Model.Slug}}">View on site</a> · <a href="/admin/prices/{{.Data.Model.Slug}}">Price history</a></p>
+<p class="lede"><a href="{{.Data.Model.CanonicalPath}}">View on site</a> · <a href="/admin/prices/{{.Data.Model.Slug}}">Price history</a></p>
 
 {{if .Data.Error}}<p class="form-error">{{.Data.Error}}</p>{{end}}
 
@@ -32,6 +32,14 @@
     <input type="text" id="battery" name="battery" value="{{.Data.Model.Battery}}">
     <label for="main_camera">Main camera</label>
     <input type="text" id="main_camera" name="main_camera" value="{{.Data.Model.MainCamera}}">
+    <label for="category_id">Category</label>
+    <select id="category_id" name="category_id">
+      {{range .Data.Categories}}<option value="{{.ID}}" {{if eq .ID $.Data.Model.CategoryID}}selected{{end}}>{{if .PluralName}}{{.PluralName}}{{else}}{{.Name}}{{end}}</option>{{end}}
+    </select>
+    <p class="form-note">Phones use the fields above. For other categories (laptops, accessories, …) the specs below are what the product page shows.</p>
+    <label for="specs_text">Additional specs (generic)</label>
+    <textarea id="specs_text" name="specs_text" rows="4" placeholder="CPU: Intel Core i5-12400&#10;RAM: 16GB DDR4&#10;Storage: 512GB SSD">{{.Data.Model.SpecsText}}</textarea>
+    <p class="form-note">One spec per line, as “Label: value”. When these are filled in, the product page shows them instead of the phone fields above.</p>
     <label for="variants">RAM / storage variants</label>
     <textarea id="variants" name="variants" rows="2">{{.Data.Model.Variants}}</textarea>
     <p class="form-note">One variant per line, e.g. 8GB + 128GB. The page URL (slug) never changes when the name is edited.</p>

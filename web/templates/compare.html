@@ -1,14 +1,14 @@
 {{define "content"}}
 <section class="wrap page-head">
-  <h1>Compare mobile phones</h1>
-  <p class="page-sub">Compare up to three phones side by side — prices, chipset, display, battery and camera.</p>
+  <h1>Compare products</h1>
+  <p class="page-sub">Compare up to three products side by side — prices and key specifications.</p>
   <form class="compare-form" action="/compare" method="get">
-    <input type="search" name="a" placeholder="First phone slug — e.g. samsung-galaxy-a56-5g" aria-label="First phone" value="{{if .Data.Models}}{{with index .Data.Models 0}}{{.Slug}}{{end}}{{end}}">
-    <input type="search" name="b" placeholder="Second phone slug" aria-label="Second phone" value="{{if gt (len .Data.Models) 1}}{{with index .Data.Models 1}}{{.Slug}}{{end}}{{end}}">
-    <input type="search" name="c" placeholder="Third phone slug (optional)" aria-label="Third phone" value="{{if gt (len .Data.Models) 2}}{{with index .Data.Models 2}}{{.Slug}}{{end}}{{end}}">
+    <input type="search" name="a" placeholder="First product slug — e.g. samsung-galaxy-a56-5g" aria-label="First product" value="{{if .Data.Models}}{{with index .Data.Models 0}}{{.Slug}}{{end}}{{end}}">
+    <input type="search" name="b" placeholder="Second product slug" aria-label="Second product" value="{{if gt (len .Data.Models) 1}}{{with index .Data.Models 1}}{{.Slug}}{{end}}{{end}}">
+    <input type="search" name="c" placeholder="Third product slug (optional)" aria-label="Third product" value="{{if gt (len .Data.Models) 2}}{{with index .Data.Models 2}}{{.Slug}}{{end}}{{end}}">
     <button type="submit" class="btn">Compare</button>
   </form>
-  <p class="fineprint">Tip: open any phone page and click “+ Compare” — or paste a phone’s web address slug here. Find a phone’s slug at the end of its page URL, e.g. <code>/phone/samsung-galaxy-a56-5g</code>.</p>
+  <p class="fineprint">Tip: open any product page and click “+ Compare” — or paste a product’s web address slug here. Find a product’s slug at the end of its page URL, e.g. <code>/phone/samsung-galaxy-a56-5g</code>.</p>
 </section>
 
 <section class="wrap section">
@@ -17,25 +17,21 @@
   <table class="compare-table">
     <thead>
       <tr><th></th>
-      {{range .Data.Models}}<th><a href="/phone/{{.Slug}}">{{.Brand}} {{.Name}}</a></th>{{end}}
+      {{range .Data.Models}}<th><a href="{{.CanonicalPath}}">{{.Brand}} {{.Name}}</a></th>{{end}}
       </tr>
     </thead>
     <tbody>
       <tr><th>Official price</th>{{range .Data.Models}}<td>{{if .Official}}{{formatBDT .Official}}{{else}}Price on request{{end}}</td>{{end}}</tr>
       <tr><th>Unofficial price</th>{{range .Data.Models}}<td>{{if .Unofficial}}{{formatBDT .Unofficial}}{{else}}Price on request{{end}}</td>{{end}}</tr>
       <tr><th>Status</th>{{range .Data.Models}}<td>{{.Status}}{{if .LaunchYear}} · {{.LaunchYear}}{{end}}</td>{{end}}</tr>
-      <tr><th>Chipset</th>{{range .Data.Models}}<td>{{if .Chipset}}{{.Chipset}}{{else}}—{{end}}</td>{{end}}</tr>
-      <tr><th>Display</th>{{range .Data.Models}}<td>{{if .Display}}{{.Display}}{{else}}—{{end}}</td>{{end}}</tr>
-      <tr><th>Battery</th>{{range .Data.Models}}<td>{{if .Battery}}{{.Battery}}{{else}}—{{end}}</td>{{end}}</tr>
-      <tr><th>Main camera</th>{{range .Data.Models}}<td>{{if .MainCamera}}{{.MainCamera}}{{else}}—{{end}}</td>{{end}}</tr>
-      <tr><th>Variants</th>{{range .Data.Models}}<td>{{if .Variants}}{{.Variants}}{{else}}—{{end}}</td>{{end}}</tr>
+      {{range .Data.SpecRows}}<tr><th>{{.Label}}</th>{{range .Values}}<td>{{.}}</td>{{end}}</tr>{{end}}
       <tr><th>Last checked</th>{{range .Data.Models}}<td>{{formatDate .CheckedAt}}</td>{{end}}</tr>
-      <tr><th></th>{{range .Data.Models}}<td><a class="btn btn-ghost btn-small" href="/phone/{{.Slug}}">View phone →</a></td>{{end}}</tr>
+      <tr><th></th>{{range .Data.Models}}<td><a class="btn btn-ghost btn-small" href="{{.CanonicalPath}}">View product →</a></td>{{end}}</tr>
     </tbody>
   </table>
   </div>
   {{else}}
-  <p class="empty">No phones selected yet. Add up to three phone slugs above, or pick a phone and click “+ Compare” on its page.</p>
+  <p class="empty">No products selected yet. Add up to three product slugs above, or pick a product and click “+ Compare” on its page.</p>
   {{end}}
 </section>
 {{end}}

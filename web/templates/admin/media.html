@@ -17,7 +17,7 @@
     {{range .Data.Models}}
       <tr>
         <td>{{if .ThumbURL}}<img src="{{.ThumbURL}}" alt="" width="48" loading="lazy" style="border-radius:6px; display:block;">{{else}}—{{end}}</td>
-        <td><a href="/phone/{{.Model.Slug}}">{{.Model.Name}}</a></td>
+        <td><a href="{{.Model.CanonicalPath}}">{{.Model.Name}}</a></td>
         <td>{{.Model.Brand}}</td>
         <td class="num">{{.Count}}</td>
         <td><a href="/admin/media/{{.Model.Slug}}">Manage photos</a></td>
@@ -38,7 +38,7 @@
     <tbody>
     {{range .Data.Missing}}
       <tr>
-        <td><a href="/phone/{{.Slug}}">{{.Name}}</a></td>
+        <td><a href="{{.CanonicalPath}}">{{.Name}}</a></td>
         <td>{{.Brand}}</td>
         <td><span class="status-pill {{.Status}}">{{.Status}}</span></td>
         <td><a href="/admin/media/{{.Slug}}">Add photo</a></td>

@@ -1,6 +1,6 @@
 // Gallery helpers for the public model page.
 //
-// KEY CONVENTION (one row per image): phone_images holds ONE row per
+// KEY CONVENTION (one row per image): product_images holds ONE row per
 // uploaded image, and its image_key is the LARGE variant's key
 // ("large/<base>.webp" when the original was wider than 1400px, otherwise
 // the original key "original/<base>.<ext>" — see images.ProcessUpload,
@@ -89,7 +89,7 @@ func sizedKey(key, size string) string {
 // ImageURLs returns the public URLs for the thumb, medium and large sizes
 // of one stored image. A size that was never generated falls back to the
 // stored key itself (see package doc). "" when no storage is configured.
-func ImageURLs(img store.PhoneImage) map[string]string {
+func ImageURLs(img store.ProductImage) map[string]string {
 	s := storage()
 	if s == nil || img.Key == "" {
 		return map[string]string{"thumb": "", "medium": "", "large": ""}
@@ -103,11 +103,11 @@ func ImageURLs(img store.PhoneImage) map[string]string {
 
 // imageURL returns the public URL for an image's large size — the main
 // display size on the model page and in admin. "" when unconfigured.
-func imageURL(img store.PhoneImage) string { return ImageURLs(img)["large"] }
+func imageURL(img store.ProductImage) string { return ImageURLs(img)["large"] }
 
 // imageAlt builds the alt text for a gallery image: brand + model +
 // colour. Never an invented description of the photo's contents.
-func imageAlt(brand, name string, img store.PhoneImage) string {
+func imageAlt(brand, name string, img store.ProductImage) string {
 	alt := strings.TrimSpace(brand + " " + name)
 	if c := strings.TrimSpace(img.Colour); c != "" {
 		alt += " — " + c
@@ -117,14 +117,14 @@ func imageAlt(brand, name string, img store.PhoneImage) string {
 
 // imgWidth / imgHeight return the stored large-variant dimensions (0
 // when unknown) for width/height attributes (no CLS).
-func imgWidth(img store.PhoneImage) int {
+func imgWidth(img store.ProductImage) int {
 	if img.Width == nil {
 		return 0
 	}
 	return *img.Width
 }
 
-func imgHeight(img store.PhoneImage) int {
+func imgHeight(img store.ProductImage) int {
 	if img.Height == nil {
 		return 0
 	}
@@ -134,7 +134,7 @@ func imgHeight(img store.PhoneImage) int {
 // imgThumbHeight returns the thumb height (320px wide) scaled from the
 // stored large dimensions, so thumbnail <img> tags also carry exact
 // width/height attributes. 0 when the dimensions are unknown.
-func imgThumbHeight(img store.PhoneImage) int {
+func imgThumbHeight(img store.ProductImage) int {
 	w, h := imgWidth(img), imgHeight(img)
 	if w <= 0 || h <= 0 {
 		return 0
@@ -144,7 +144,7 @@ func imgThumbHeight(img store.PhoneImage) int {
 
 // primaryImage returns the model's primary image (IsPrimary), or the
 // first image when none is flagged primary. Zero value when no images.
-func primaryImage(imgs []store.PhoneImage) store.PhoneImage {
+func primaryImage(imgs []store.ProductImage) store.ProductImage {
 	for _, img := range imgs {
 		if img.IsPrimary {
 			return img
@@ -153,12 +153,12 @@ func primaryImage(imgs []store.PhoneImage) store.PhoneImage {
 	if len(imgs) > 0 {
 		return imgs[0]
 	}
-	return store.PhoneImage{}
+	return store.ProductImage{}
 }
 
 // primaryIndex returns the index of the model's primary image in imgs,
 // or 0 when none is flagged primary.
-func primaryIndex(imgs []store.PhoneImage) int {
+func primaryIndex(imgs []store.ProductImage) int {
 	for i, img := range imgs {
 		if img.IsPrimary {
 			return i

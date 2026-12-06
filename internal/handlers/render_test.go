@@ -33,8 +33,9 @@ func TestTemplatesParseAndRender(t *testing.T) {
 	brand := &store.Brand{ID: 1, Name: "Samsung", Slug: "samsung", Active: true, Count: 10, Live: 9}
 
 	pages := map[string]*Page{
-		"home":  {Title: "t", Data: HomeData{Counts: store.Counts{LiveModels: 9, Brands: 1}, Latest: []*store.Model{m}, Drops: []*store.Model{m}, Brands: []store.Brand{*brand}}},
-		"model": {Title: "t", Data: ModelPageData{Model: m, Selected: &m.VariantList[0], ChartSVG: ""}},
+		"home":     {Title: "t", Data: HomeData{Counts: store.Counts{LiveModels: 9, Brands: 1}, Latest: []*store.Model{m}, Drops: []*store.Model{m}, Brands: []store.Brand{*brand}, Categories: []store.Category{{ID: 1, Name: "Phones", Slug: "phones", PluralName: "Mobile Phones", Live: 9, Count: 10}}}},
+		"model":    {Title: "t", Data: ModelPageData{Model: m, Selected: &m.VariantList[0], ChartSVG: ""}},
+		"category": {Title: "t", Data: CategoryPageData{Category: &store.Category{ID: 1, Name: "Phones", Slug: "phones", PluralName: "Mobile Phones", Live: 9, Count: 10}, Models: []*store.Model{m}, Total: 1, Page: 1, Pages: 1}},
 		"brand": {Title: "t", Data: struct {
 			Brand  *store.Brand
 			Models []*store.Model
@@ -49,7 +50,7 @@ func TestTemplatesParseAndRender(t *testing.T) {
 			Models []*store.Model
 			Total  int
 		}{Query: "galaxy", Models: []*store.Model{m}, Total: 1}},
-		"compare":  {Title: "t", Data: CompareData{Models: []*store.Model{m}}},
+		"compare":  {Title: "t", Data: CompareData{Models: []*store.Model{m}, SpecRows: []CompareSpecRow{{Label: "Chipset", Values: []string{"Exynos 1580"}}}}},
 		"upcoming": {Title: "t", Data: []map[string]any{{"ID": 1, "Name": "Galaxy S27", "Brand": "Samsung", "Expected": "Feb 2027", "PriceRange": "৳90,000–110,000", "Alerts": 12, "Status": "expected"}}},
 		"guide":    {Title: "t", Data: &store.Guide{Slug: "g", Title: "Guide", Body: "First para.\n\nSecond para.", Status: "published", Views: 3}},
 		"guides":   {Title: "t", Data: GuideListData{Guides: []store.Guide{{Slug: "g", Title: "Guide", Status: "published", Views: 3}}}},
@@ -113,5 +114,32 @@ func TestTemplatesParseAndRender(t *testing.T) {
 	}
 	if got := formatBDT(1000); got != "৳1,000" {
 		t.Errorf("formatBDT(1000) = %q", got)
+	}
+}
+
+func TestModelSlugPaths(t *testing.T) {
+	// Both product URL shapes resolve; a path under the other prefix
+	// must never leak into the slug (that was a real 404 bug).
+	for _, tc := range []struct{ path, want string }{
+		{"/phone/samsung-galaxy-a56-5g", "samsung-galaxy-a56-5g"},
+		{"/product/lenovo-thinkpad-t14", "lenovo-thinkpad-t14"},
+		{"/product/samsung-galaxy-a56-5g", "samsung-galaxy-a56-5g"},
+		{"/phone/lenovo-thinkpad-t14/variant?v=x", "lenovo-thinkpad-t14"},
+		{"/other/thing", ""},
+	} {
+		req := httptest.NewRequest("GET", tc.path, nil)
+		if got := modelSlug(req); got != tc.want {
+			t.Errorf("modelSlug(%q) = %q, want %q", tc.path, got, tc.want)
+		}
+	}
+}
+
+func TestParseSpecsText(t *testing.T) {
+	got := parseSpecsText("CPU: Intel Core i5-12400\nRAM: 16GB DDR4\n\nNoColonLine\nStorage: 512GB SSD\n")
+	if len(got) != 3 || got["CPU"] != "Intel Core i5-12400" || got["RAM"] != "16GB DDR4" || got["Storage"] != "512GB SSD" {
+		t.Errorf("parseSpecsText = %v", got)
+	}
+	if len(parseSpecsText("")) != 0 {
+		t.Errorf("parseSpecsText(\"\") should be empty")
 	}
 }

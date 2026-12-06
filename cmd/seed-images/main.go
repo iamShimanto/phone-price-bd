@@ -153,7 +153,7 @@ func main() {
 // removeExisting deletes a model's current image rows and their stored
 // objects (large key + the thumb/medium keys derived from it; when the
 // large key IS the original key there is only one object).
-func removeExisting(ctx context.Context, st *store.Store, storage images.Storage, modelID int, existing []store.PhoneImage) error {
+func removeExisting(ctx context.Context, st *store.Store, storage images.Storage, modelID int, existing []store.ProductImage) error {
 	for _, img := range existing {
 		key, err := st.DeleteImage(img.ID)
 		if err != nil {

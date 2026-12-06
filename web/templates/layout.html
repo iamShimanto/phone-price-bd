@@ -84,7 +84,7 @@
 
 {{define "model-card"}}
 <article class="model-card">
-  <a href="/phone/{{.Slug}}" class="model-card-link">
+  <a href="{{.CanonicalPath}}" class="model-card-link">
     <span class="model-brand">{{.Brand}}</span>
     <h3>{{.Name}}</h3>
     <span class="model-specs">{{if .Chipset}}{{.Chipset}}{{end}}{{if and .Chipset .Battery}} · {{end}}{{if .Battery}}{{.Battery}}{{end}}</span>

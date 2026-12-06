@@ -59,9 +59,33 @@
 ## Decisions owed by Sir
 Domain name (NOT decided, NOT bought — candidates checked: phonekoto.com, phonedekhi.com, damjanun.com, phonerkhobor.com, mobilepricedhaka.com, phonecomparebd.com, phonepulsebd.com, mobilemintbd.com, pricepointbd.com, phoneversebd.com, mobilemeterbd.com, phoneradarbd.com, all ~$12.08/yr); R2 keys (5 env vars); the 27-model discontinuation call; the 11 zero-row models; 23-vs-22 templates; `ram_storage_variants` clean-up + 4 found-but-unlisted variants (Zenfone 10 16/256 ৳99,990, Helio 55 8/128 ৳16,999, Helio 62 6/128 ৳18,999, Power 80 6/128 ৳18,490); top-50 price spot-check; whether to add the 6 missing live models to the catalogue.
 
+## Categories — the site is NOT phones-only (2026-12-06)
+
+Sir's scope: the site will later cover laptops, PC accessories and
+everything else under ByteFlyo Shop. Migration `003_categories.sql`
+makes the catalogue category-extensible with no rewrite needed later:
+
+- `categories` table (v1 seeds only `phones`); a new category is one
+  INSERT row + data import.
+- `models.category_id` + `models.specs JSONB` (generic specs, e.g. laptop
+  CPU/RAM/Storage); phone columns stay for phones; `Model.SpecList()`
+  renders generic specs when present, phone columns otherwise.
+- URLs: `/phone/{slug}` stays canonical for phones; other categories use
+  `/product/{slug}` (`Model.CanonicalPath()`); hub `/category/{slug}`.
+- `phone_images` renamed to `product_images`; compare renders the union
+  of the selected products' spec labels.
+- Verified locally 2026-12-06: a test laptop (Lenovo ThinkPad T14,
+  category `laptops`, specs JSONB) rendered on `/product/…`,
+  `/category/laptops`, compare (CPU/Chipset/RAM/Storage/Display rows) and
+  the sitemap; phone pages render exactly as before. Test rows deleted
+  afterwards — local DB back to 2,461 models / 1 category / 819 variants.
+- NO laptop/accessory data was added. What adding one later takes: one
+  `INSERT INTO categories`, a data import with that `category_id`, and
+  optionally its lists. Nothing else.
+
 ## How to run locally
 ```bash
-bash scripts/setup-postgres.sh   # creates DB + applies 001 + 002 (re-runnable after VM restarts)
+bash scripts/setup-postgres.sh   # creates DB + applies 001 + 002 + 003 (re-runnable after VM restarts)
 go run ./cmd/seed                # imports CSVs (2,461 models, 819 variants)
 go run ./cmd/seed-images         # seeds official images for top 30 (skips seeded)
 cp .env.example .env             # set ADMIN_PASSWORD + DATABASE_URL; STORAGE=local for dev

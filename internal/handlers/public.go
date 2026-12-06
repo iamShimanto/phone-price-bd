@@ -24,10 +24,11 @@ type StaticData struct {
 
 // HomeData is the data for home.html.
 type HomeData struct {
-	Counts store.Counts
-	Latest []*store.Model
-	Drops  []*store.Model
-	Brands []store.Brand
+	Counts     store.Counts
+	Latest     []*store.Model
+	Drops      []*store.Model
+	Brands     []store.Brand
+	Categories []store.Category
 }
 
 // ModelPageData is the data for model.html.
@@ -36,7 +37,7 @@ type ModelPageData struct {
 	History  []store.PricePoint
 	ChartSVG template.HTML
 	Selected *store.Variant
-	Images   []store.PhoneImage // gallery images, display order (see gallery.go)
+	Images   []store.ProductImage // gallery images, display order (see gallery.go)
 }
 
 // VariantData is the data for the variant.html HTMX fragment.
@@ -54,8 +55,17 @@ type BudgetData struct {
 }
 
 // CompareData is the data for compare.html.
+// CompareSpecRow is one spec row of the compare table: the union of the
+// selected models' SpecList labels, so the table works for any category
+// (phones today, laptops/accessories later) without a template change.
+type CompareSpecRow struct {
+	Label  string
+	Values []string
+}
+
 type CompareData struct {
-	Models []*store.Model
+	Models   []*store.Model
+	SpecRows []CompareSpecRow
 }
 
 // GuideListData is the data for guides.html.
@@ -81,17 +91,19 @@ func (h *Handler) Home(w http.ResponseWriter, r *http.Request) {
 	}
 	drops, _ := h.Store.PriceDrops(8)
 	brands, _ := h.Store.Brands()
+	categories, _ := h.Store.ListCategories()
 	h.Render(w, r, "home", h.page(r,
 		"ByteFlyo Shop — Phone Prices in Bangladesh (BDT)",
 		"Latest official and unofficial mobile phone prices in Bangladesh, verified from listed sources. Compare phones, track price history and find the best phone under your budget.",
-		"/", HomeData{Counts: counts, Latest: latest, Drops: drops, Brands: brands}))
+		"/", HomeData{Counts: counts, Latest: latest, Drops: drops, Brands: brands, Categories: categories}))
 }
 
-// ModelPage is GET /phone/{slug} — full model page with variants, official
-// vs unofficial prices, price history and key specs. No pros/cons: the DB
-// has none, and they are never invented.
+// ModelPage is GET /phone/{slug} (phones) or /product/{slug} (every other
+// category) — full product page with variants, official vs unofficial
+// prices, price history and key specs. No pros/cons: the DB has none,
+// and they are never invented.
 func (h *Handler) ModelPage(w http.ResponseWriter, r *http.Request) {
-	slug := pathSlug(r, "slug", "/phone/")
+	slug := modelSlug(r)
 	m, err := h.Store.ModelBySlug(slug)
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -130,16 +142,37 @@ func (h *Handler) ModelPage(w http.ResponseWriter, r *http.Request) {
 	}
 	if m.Chipset != "" {
 		desc += " " + m.Chipset + "."
+	} else if specs := m.SpecList(); len(specs) > 0 {
+		desc += " " + specs[0].Label + ": " + specs[0].Value + "."
 	}
-	p := h.page(r, m.Brand+" "+m.Name+" Price in Bangladesh — ByteFlyo Shop", desc, "/phone/"+m.Slug, data)
+	p := h.page(r, m.Brand+" "+m.Name+" Price in Bangladesh — ByteFlyo Shop", desc, m.CanonicalPath(), data)
 	p.JSONLD = template.JS(productJSONLD(r, h, m))
 	h.Render(w, r, "model", p)
 }
 
-// VariantFragment is GET /phone/{slug}/variant?v=... — HTMX fragment with
-// the selected variant's official/unofficial prices, source and check date.
+// modelSlug reads the {slug} path value for both product URL shapes:
+// /phone/{slug} and /product/{slug} (plus their /variant fragments).
+// The prefix is checked explicitly: pathSlug's TrimPrefix fallback would
+// otherwise return a non-empty wrong value for the other prefix.
+func modelSlug(r *http.Request) string {
+	if v := r.PathValue("slug"); v != "" {
+		return v
+	}
+	for _, prefix := range []string{"/phone/", "/product/"} {
+		if strings.HasPrefix(r.URL.Path, prefix) {
+			s := strings.Trim(strings.TrimPrefix(r.URL.Path, prefix), "/")
+			// The /variant fragment shares this helper; strip its suffix.
+			return strings.TrimSuffix(s, "/variant")
+		}
+	}
+	return ""
+}
+
+// VariantFragment is GET /phone/{slug}/variant or /product/{slug}/variant
+// (?v=...) — HTMX fragment with the selected variant's official/unofficial
+// prices, source and check date.
 func (h *Handler) VariantFragment(w http.ResponseWriter, r *http.Request) {
-	slug := pathSlug(r, "slug", "/phone/")
+	slug := modelSlug(r)
 	m, err := h.Store.ModelBySlug(slug)
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -234,8 +267,8 @@ func (h *Handler) BrandPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.Render(w, r, "brand", h.page(r,
-		brand.Name+" Phones Price in Bangladesh — ByteFlyo Shop",
-		"Latest "+brand.Name+" mobile prices in Bangladesh with official and unofficial prices, specifications and price history.",
+		brand.Name+" Price in Bangladesh — ByteFlyo Shop",
+		"Latest "+brand.Name+" prices in Bangladesh with official and unofficial prices, specifications and price history.",
 		"/brand/"+brand.Slug, struct {
 			Brand  *store.Brand
 			Models []*store.Model
@@ -243,6 +276,48 @@ func (h *Handler) BrandPage(w http.ResponseWriter, r *http.Request) {
 			Page   int
 			Pages  int
 		}{Brand: brand, Models: models, Total: total, Page: page, Pages: (total + perPage - 1) / perPage}))
+}
+
+// CategoryPageData is the data for category.html.
+type CategoryPageData struct {
+	Category *store.Category
+	Models   []*store.Model
+	Total    int
+	Page     int
+	Pages    int
+}
+
+// CategoryPage is GET /category/{slug} — every product in one category,
+// paginated. This is the generic category hub: phones, and later laptops,
+// PC accessories and everything else, all render through this one handler
+// and template. No per-category code exists anywhere.
+func (h *Handler) CategoryPage(w http.ResponseWriter, r *http.Request) {
+	slug := pathSlug(r, "slug", "/category/")
+	cat, err := h.Store.CategoryBySlug(slug)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			h.notFound(w, r)
+			return
+		}
+		h.serverError(w, r, err)
+		return
+	}
+	const perPage = 24
+	page := pageParam(r)
+	models, total, err := h.Store.ModelsByCategory(slug, perPage, (page-1)*perPage)
+	if err != nil {
+		h.serverError(w, r, err)
+		return
+	}
+	name := cat.PluralName
+	if name == "" {
+		name = cat.Name
+	}
+	h.Render(w, r, "category", h.page(r,
+		name+" Price in Bangladesh — ByteFlyo Shop",
+		"Latest "+name+" prices in Bangladesh with official and unofficial prices, specifications and price history.",
+		"/category/"+cat.Slug,
+		CategoryPageData{Category: cat, Models: models, Total: total, Page: page, Pages: (total + perPage - 1) / perPage}))
 }
 
 // BudgetList is GET /budget/{slug} — a curated list read straight from the
@@ -268,10 +343,12 @@ func (h *Handler) BudgetList(w http.ResponseWriter, r *http.Request) {
 		`SELECT m.id, m.brand_id, b.name, b.slug, m.name, m.slug, m.launch_year, m.status,
 			m.chipset, m.display, m.battery, m.main_camera, m.ram_storage_variants, m.source_url, m.checked_at,
 			(SELECT v.official_price_bdt FROM variants v WHERE v.model_id=m.id ORDER BY v.id LIMIT 1),
-			(SELECT v.unofficial_price_bdt FROM variants v WHERE v.model_id=m.id ORDER BY v.id LIMIT 1)
+			(SELECT v.unofficial_price_bdt FROM variants v WHERE v.model_id=m.id ORDER BY v.id LIMIT 1),
+			c.slug, c.name, m.specs
 		FROM list_items li
 		JOIN models m ON m.id=li.model_id
 		JOIN brands b ON b.id=m.brand_id
+		JOIN categories c ON c.id=m.category_id
 		WHERE li.list_id=$1 AND m.status='live'
 		ORDER BY li.position, m.launch_year DESC, m.name`, listID)
 	if err != nil {
@@ -279,8 +356,8 @@ func (h *Handler) BudgetList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer rows.Close()
-	// Reuse the store's scan by building models manually (same column order
-	// as store.modelCols).
+	// Manual scan (same column order as store.modelCols, plus the
+	// category/specs tail — kept in sync by hand, see scanBudgetRows).
 	models, err := scanBudgetRows(rows)
 	if err != nil {
 		h.serverError(w, r, err)
@@ -299,10 +376,16 @@ func scanBudgetRows(rows *sql.Rows) ([]*store.Model, error) {
 	for rows.Next() {
 		var m store.Model
 		var off, unoff sql.NullInt64
+		var specsRaw []byte
 		if err := rows.Scan(&m.ID, &m.BrandID, &m.Brand, &m.BrandSlug, &m.Name, &m.Slug,
 			&m.LaunchYear, &m.Status, &m.Chipset, &m.Display, &m.Battery, &m.MainCamera,
-			&m.Variants, &m.SourceURL, &m.CheckedAt, &off, &unoff); err != nil {
+			&m.Variants, &m.SourceURL, &m.CheckedAt, &off, &unoff,
+			&m.CategorySlug, &m.CategoryName, &specsRaw); err != nil {
 			return nil, err
+		}
+		m.Specs = map[string]string{}
+		if len(specsRaw) > 0 {
+			_ = json.Unmarshal(specsRaw, &m.Specs)
 		}
 		if off.Valid {
 			v := int(off.Int64)
@@ -363,10 +446,37 @@ func (h *Handler) Compare(w http.ResponseWriter, r *http.Request) {
 		}
 		models = append(models, m)
 	}
+	// Spec rows: union of every selected model's SpecList labels, in
+	// first-seen order; a model without a label shows "—".
+	var labels []string
+	seenLabel := map[string]bool{}
+	for _, m := range models {
+		for _, s := range m.SpecList() {
+			if !seenLabel[s.Label] {
+				seenLabel[s.Label] = true
+				labels = append(labels, s.Label)
+			}
+		}
+	}
+	var specRows []CompareSpecRow
+	for _, label := range labels {
+		row := CompareSpecRow{Label: label}
+		for _, m := range models {
+			v := "—"
+			for _, s := range m.SpecList() {
+				if s.Label == label {
+					v = s.Value
+					break
+				}
+			}
+			row.Values = append(row.Values, v)
+		}
+		specRows = append(specRows, row)
+	}
 	h.Render(w, r, "compare", h.page(r,
-		"Compare Mobile Phones — ByteFlyo Shop",
-		"Compare up to three mobile phones side by side: prices, chipset, display, battery and camera.",
-		"/compare", CompareData{Models: models}))
+		"Compare Products — ByteFlyo Shop",
+		"Compare up to three products side by side: prices and key specifications.",
+		"/compare", CompareData{Models: models, SpecRows: specRows}))
 }
 
 // Upcoming is GET /upcoming — phones expected to launch, with launch alerts.
@@ -486,9 +596,14 @@ func (h *Handler) Sitemap(w http.ResponseWriter, r *http.Request) {
 			set.URLs = append(set.URLs, add("/brand/"+b.Slug))
 		}
 	}
+	if categories, err := h.Store.ListCategories(); err == nil {
+		for _, c := range categories {
+			set.URLs = append(set.URLs, add("/category/"+c.Slug))
+		}
+	}
 	if models, _, err := h.Store.ListModels("live", "", "", 0, 5000, 0); err == nil {
 		for _, m := range models {
-			set.URLs = append(set.URLs, add("/phone/"+m.Slug))
+			set.URLs = append(set.URLs, add(m.CanonicalPath()))
 		}
 	}
 	if guides, err := h.Store.Guides(); err == nil {
@@ -621,14 +736,12 @@ func productJSONLD(r *http.Request, h *Handler, m *store.Model) string {
 		"@type":    "Product",
 		"name":     m.Brand + " " + m.Name,
 		"brand":    map[string]any{"@type": "Brand", "name": m.Brand},
-		"url":      h.canonical(r, "/phone/"+m.Slug),
+		"url":      h.canonical(r, m.CanonicalPath()),
 	}
-	if m.Chipset != "" || m.Display != "" || m.Battery != "" || m.MainCamera != "" {
+	if specs := m.SpecList(); len(specs) > 0 {
 		desc := []string{}
-		for _, s := range []string{m.Chipset, m.Display, m.Battery, m.MainCamera} {
-			if s != "" {
-				desc = append(desc, s)
-			}
+		for _, s := range specs {
+			desc = append(desc, s.Label+": "+s.Value)
 		}
 		prod["description"] = strings.Join(desc, " · ")
 	}
@@ -642,7 +755,7 @@ func productJSONLD(r *http.Request, h *Handler, m *store.Model) string {
 			"priceCurrency": "BDT",
 			"price":         *price,
 			"availability":  avail,
-			"url":           h.canonical(r, "/phone/"+m.Slug),
+			"url":           h.canonical(r, m.CanonicalPath()),
 		}
 	}
 	b, _ := json.Marshal(prod)

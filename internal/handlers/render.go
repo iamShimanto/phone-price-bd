@@ -48,7 +48,7 @@ type Page struct {
 // pageNames are the full-page templates (layout + content).
 var pageNames = []string{
 	"home", "model", "brand", "brands", "budget", "search",
-	"compare", "upcoming", "guide", "guides", "static",
+	"compare", "upcoming", "guide", "guides", "static", "category",
 }
 
 // fragFiles maps a fragment template name to its file.

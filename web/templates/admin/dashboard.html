@@ -19,7 +19,7 @@
     <tbody>
       {{range .Data.Stale}}
       <tr>
-        <td><a href="/phone/{{.Slug}}">{{.Name}}</a></td>
+        <td><a href="{{.CanonicalPath}}">{{.Name}}</a></td>
         <td>{{.Brand}}</td>
         <td class="num">{{formatBDT .Official}}</td>
         <td class="num">{{formatBDT .Unofficial}}</td>

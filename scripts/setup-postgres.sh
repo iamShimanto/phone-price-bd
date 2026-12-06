@@ -29,4 +29,5 @@ sudo -u postgres psql -tc "SELECT 1 FROM pg_database WHERE datname='phonepricebd
 export PGPASSWORD="$DB_PASS"
 psql -h localhost -U phonepricebd -d phonepricebd -v ON_ERROR_STOP=1 -f migrations/001_schema.sql
 psql -h localhost -U phonepricebd -d phonepricebd -v ON_ERROR_STOP=1 -f migrations/002_images.sql
+psql -h localhost -U phonepricebd -d phonepricebd -v ON_ERROR_STOP=1 -f migrations/003_categories.sql
 echo "PostgreSQL ready: phonepricebd@localhost:5432/phonepricebd"

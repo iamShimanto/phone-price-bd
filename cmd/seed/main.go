@@ -74,6 +74,18 @@ func main() {
 	}
 
 	// --- models ---
+	// The catalogue is phones: ensure the phones category exists (migration
+	// 003 seeds it too) and file every imported model under it. Future
+	// catalogues (laptops, accessories, ...) import under their own
+	// category the same way — the category is data, not code.
+	if _, err := db.Exec(`INSERT INTO categories(name, slug, plural_name, sort_order)
+		VALUES ('Phones','phones','Mobile Phones',10) ON CONFLICT (slug) DO NOTHING`); err != nil {
+		log.Fatalf("ensure phones category: %v", err)
+	}
+	var phonesCategoryID int
+	if err := db.QueryRow(`SELECT id FROM categories WHERE slug='phones'`).Scan(&phonesCategoryID); err != nil {
+		log.Fatalf("phones category id: %v", err)
+	}
 	f, err := os.Open(filepath.Join(*seedDir, "phone-bd-catalogue.csv"))
 	if err != nil {
 		log.Fatal(err)
@@ -121,13 +133,13 @@ func main() {
 			slug = fmt.Sprintf("%s-%d", store.ModelSlug(brand, model), i)
 		}
 		var mid int
-		err := db.QueryRow(`INSERT INTO models(brand_id, name, slug, launch_year, status, chipset, display, battery, main_camera, ram_storage_variants, source_url, checked_at)
-			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+		err := db.QueryRow(`INSERT INTO models(brand_id, name, slug, launch_year, status, category_id, chipset, display, battery, main_camera, ram_storage_variants, source_url, checked_at)
+			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
 			ON CONFLICT (brand_id, name) DO UPDATE SET slug=EXCLUDED.slug, launch_year=EXCLUDED.launch_year,
-			status=EXCLUDED.status, chipset=EXCLUDED.chipset, display=EXCLUDED.display, battery=EXCLUDED.battery,
+			status=EXCLUDED.status, category_id=EXCLUDED.category_id, chipset=EXCLUDED.chipset, display=EXCLUDED.display, battery=EXCLUDED.battery,
 			main_camera=EXCLUDED.main_camera, ram_storage_variants=EXCLUDED.ram_storage_variants,
 			source_url=EXCLUDED.source_url, checked_at=EXCLUDED.checked_at RETURNING id`,
-			bid, model, slug, year, status, row[5], row[6], row[7], row[8], row[4], row[11], parseDate(row[12])).Scan(&mid)
+			bid, model, slug, year, status, phonesCategoryID, row[5], row[6], row[7], row[8], row[4], row[11], parseDate(row[12])).Scan(&mid)
 		if err != nil {
 			log.Fatalf("model %s %s: %v", brand, model, err)
 		}

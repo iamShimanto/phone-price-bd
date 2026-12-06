@@ -13,6 +13,7 @@ import (
 	"crypto/subtle"
 	"database/sql"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"net"
 	"net/http"
@@ -354,8 +355,9 @@ func (h *Handler) Models(w http.ResponseWriter, r *http.Request) {
 
 // ModelEditData drives model_edit.html.
 type ModelEditData struct {
-	Model *store.Model
-	Error string
+	Model      *store.Model
+	Categories []store.Category
+	Error      string
 }
 
 // ModelEdit is GET/POST /admin/models/{slug}/edit — edit model fields
@@ -375,8 +377,7 @@ func (h *Handler) ModelEdit(w http.ResponseWriter, r *http.Request) {
 	}
 	switch r.Method {
 	case http.MethodGet:
-		h.AdminRender(w, r, "model_edit", h.page(r, "Edit "+m.Brand+" "+m.Name+" — Admin — ByteFlyo Shop",
-			"Edit model details.", "/admin/models/"+m.Slug+"/edit", ModelEditData{Model: m}))
+		h.renderModelEdit(w, r, m, "")
 	case http.MethodPost:
 		h.modelEditPost(w, r, m)
 	default:
@@ -399,6 +400,21 @@ func (h *Handler) modelEditPost(w http.ResponseWriter, r *http.Request, m *store
 	edited.MainCamera = strings.TrimSpace(r.FormValue("main_camera"))
 	edited.Variants = strings.TrimSpace(r.FormValue("variants"))
 	edited.SourceURL = strings.TrimSpace(r.FormValue("source_url"))
+	// Category: must be an existing category id, otherwise keep the current one.
+	if cid, err := strconv.Atoi(strings.TrimSpace(r.FormValue("category_id"))); err == nil {
+		if cats, err := h.Store.ListCategories(); err == nil {
+			for _, c := range cats {
+				if c.ID == cid {
+					edited.CategoryID = cid
+					break
+				}
+			}
+		}
+	}
+	// Generic specs ("Label: value" per line). These are what the product
+	// page shows for non-phone categories.
+	edited.Specs = parseSpecsText(r.FormValue("specs_text"))
+	specsJSON, _ := json.Marshal(edited.Specs)
 	if y := strings.TrimSpace(r.FormValue("launch_year")); y != "" {
 		n, err := strconv.Atoi(y)
 		if err != nil || n < 1990 || n > 2035 {
@@ -436,9 +452,10 @@ func (h *Handler) modelEditPost(w http.ResponseWriter, r *http.Request, m *store
 	}
 	if _, err := h.Store.DB.Exec(`UPDATE models SET name=$1, launch_year=$2, status=$3,
 		chipset=$4, display=$5, battery=$6, main_camera=$7, ram_storage_variants=$8,
-		source_url=$9, updated_at=now() WHERE id=$10`,
+		source_url=$9, category_id=$10, specs=$11::jsonb, updated_at=now() WHERE id=$12`,
 		edited.Name, edited.LaunchYear, edited.Status, edited.Chipset, edited.Display,
-		edited.Battery, edited.MainCamera, edited.Variants, edited.SourceURL, m.ID); err != nil {
+		edited.Battery, edited.MainCamera, edited.Variants, edited.SourceURL,
+		edited.CategoryID, string(specsJSON), m.ID); err != nil {
 		msg := "Could not save the model."
 		if strings.Contains(err.Error(), "duplicate") {
 			msg = "A model with that name already exists for this brand."
@@ -458,9 +475,32 @@ func (h *Handler) modelEditPost(w http.ResponseWriter, r *http.Request, m *store
 }
 
 func (h *Handler) renderModelEdit(w http.ResponseWriter, r *http.Request, m *store.Model, errMsg string) {
+	categories, _ := h.Store.ListCategories()
 	h.AdminRender(w, r, "model_edit", h.page(r, "Edit "+m.Brand+" "+m.Name+" — Admin — ByteFlyo Shop",
 		"Edit model details.", "/admin/models/"+m.Slug+"/edit",
-		ModelEditData{Model: m, Error: errMsg}))
+		ModelEditData{Model: m, Categories: categories, Error: errMsg}))
+}
+
+// parseSpecsText parses the admin specs textarea: one "Label: value" per
+// line. Lines without a colon are ignored.
+func parseSpecsText(text string) map[string]string {
+	out := map[string]string{}
+	for _, line := range strings.Split(text, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}
+		i := strings.Index(line, ":")
+		if i <= 0 {
+			continue
+		}
+		label := strings.TrimSpace(line[:i])
+		value := strings.TrimSpace(line[i+1:])
+		if label != "" && value != "" {
+			out[label] = value
+		}
+	}
+	return out
 }
 
 // --- prices -----------------------------------------------------------------

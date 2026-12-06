@@ -1,0 +1,26 @@
+{{define "content"}}
+{{with .Data}}
+<section class="wrap page-head">
+  <p class="eyebrow"><a href="/">Home</a> · All categories</p>
+  <h1>{{if .Category.PluralName}}{{.Category.PluralName}}{{else}}{{.Category.Name}}{{end}} price in Bangladesh</h1>
+  <p class="page-sub">{{formatNum .Category.Live}} live models · {{formatNum .Category.Count}} models in total · {{formatNum .Total}} shown here</p>
+</section>
+
+<section class="wrap section">
+  {{if .Models}}
+  <div class="card-grid">
+    {{range .Models}}{{template "model-card" .}}{{end}}
+  </div>
+  {{if gt .Pages 1}}
+  <nav class="pagination" aria-label="Pages">
+    {{if gt .Page 1}}<a class="btn btn-ghost" href="/category/{{.Category.Slug}}?page={{sub .Page 1}}">← Previous</a>{{end}}
+    <span>Page {{.Page}} of {{.Pages}}</span>
+    {{if lt .Page .Pages}}<a class="btn btn-ghost" href="/category/{{.Category.Slug}}?page={{add .Page 1}}">Next →</a>{{end}}
+  </nav>
+  {{end}}
+  {{else}}
+  <p class="empty">No products listed in {{.Category.Name}} yet.</p>
+  {{end}}
+</section>
+{{end}}
+{{end}}

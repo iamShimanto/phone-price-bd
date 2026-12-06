@@ -74,7 +74,7 @@
       {{range .Data.Items}}
       <tr>
         <td class="num">{{add .Position 1}}</td>
-        <td><a href="/phone/{{.ModelSlug}}">{{.Brand}} {{.Name}}</a></td>
+        <td><a href="{{.CanonicalPath}}">{{.Brand}} {{.Name}}</a></td>
         <td class="num">{{formatBDT .Official}}</td>
         <td class="num">{{formatBDT .Unofficial}}</td>
         <td>

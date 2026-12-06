@@ -4,7 +4,9 @@ package store
 
 import (
 	"database/sql"
+	"encoding/json"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 )
@@ -18,15 +20,37 @@ type Brand struct {
 	Live   int
 }
 
+// Category is one product category (phones, and later laptops, PC
+// accessories, ...). v1 seeds only "phones". A new category is one INSERT
+// row — no schema, route or template change — and its products use the
+// generic /product/{slug} URL; /phone/{slug} stays canonical for phones.
+type Category struct {
+	ID         int
+	Name       string
+	Slug       string
+	PluralName string
+	SortOrder  int
+	Active     bool
+	Count      int // models in this category
+	Live       int
+}
+
 type Model struct {
-	ID          int
-	BrandID     int
-	Brand       string
-	BrandSlug   string
-	Name        string
-	Slug        string
-	LaunchYear  int
-	Status      string // live | discontinued | upcoming
+	ID           int
+	BrandID      int
+	Brand        string
+	BrandSlug    string
+	Name         string
+	Slug         string
+	LaunchYear   int
+	Status       string // live | discontinued | upcoming
+	CategoryID   int
+	CategorySlug string
+	CategoryName string
+	// Specs is the generic per-category spec map (e.g. laptops: CPU, RAM,
+	// Storage, Display). Phones keep their dedicated columns below and
+	// Specs empty; SpecList() merges both into one display list.
+	Specs       map[string]string
 	Chipset     string
 	Display     string
 	Battery     string
@@ -37,6 +61,89 @@ type Model struct {
 	Official    *int // base-variant official price (NULL = not verified)
 	Unofficial  *int
 	VariantList []Variant
+}
+
+// CanonicalPath is the model's public URL: /phone/{slug} for phones
+// (SEO continuity from v1), /product/{slug} for every other category.
+func (m *Model) CanonicalPath() string {
+	if m.CategorySlug == "phones" || m.CategorySlug == "" {
+		return "/phone/" + m.Slug
+	}
+	return "/product/" + m.Slug
+}
+
+// SpecItem is one row of the key-specifications list.
+type SpecItem struct {
+	Label string
+	Value string
+}
+
+// SpecList returns the model's display specs in a fixed order. Generic
+// specs (JSONB) win when present; phones with empty specs fall back to
+// their dedicated columns, so v1 rows render exactly as before.
+func (m *Model) SpecList() []SpecItem {
+	if len(m.Specs) > 0 {
+		keys := make([]string, 0, len(m.Specs))
+		for k := range m.Specs {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		out := make([]SpecItem, 0, len(keys))
+		for _, k := range keys {
+			if strings.TrimSpace(m.Specs[k]) == "" {
+				continue
+			}
+			out = append(out, SpecItem{Label: k, Value: m.Specs[k]})
+		}
+		if len(out) > 0 {
+			return out
+		}
+	}
+	var out []SpecItem
+	add := func(label, v string) {
+		if strings.TrimSpace(v) != "" {
+			out = append(out, SpecItem{Label: label, Value: v})
+		}
+	}
+	add("Chipset", m.Chipset)
+	add("Display", m.Display)
+	add("Battery", m.Battery)
+	add("Main camera", m.MainCamera)
+	add("Variants", m.Variants)
+	if m.LaunchYear != 0 {
+		out = append(out, SpecItem{Label: "Launched", Value: fmt.Sprintf("%d", m.LaunchYear)})
+	}
+	return out
+}
+
+// TopSpecs returns at most the first n display specs (sidebar "at a glance").
+func (m *Model) TopSpecs(n int) []SpecItem {
+	all := m.SpecList()
+	if n <= 0 || len(all) <= n {
+		return all
+	}
+	return all[:n]
+}
+
+// SpecsText renders Specs as "Label: value" lines (sorted), for the admin
+// edit form's textarea. Phones have empty Specs and render as "".
+func (m *Model) SpecsText() string {
+	if len(m.Specs) == 0 {
+		return ""
+	}
+	keys := make([]string, 0, len(m.Specs))
+	for k := range m.Specs {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	var b strings.Builder
+	for _, k := range keys {
+		b.WriteString(k)
+		b.WriteString(": ")
+		b.WriteString(m.Specs[k])
+		b.WriteString("\n")
+	}
+	return strings.TrimSuffix(b.String(), "\n")
 }
 
 type Variant struct {
@@ -141,8 +248,10 @@ func (s *Store) Counts() (Counts, error) {
 func scanModel(r interface{ Scan(...any) error }) (*Model, error) {
 	var m Model
 	var off, unoff sql.NullInt64
+	var specsRaw []byte
 	err := r.Scan(&m.ID, &m.BrandID, &m.Brand, &m.BrandSlug, &m.Name, &m.Slug, &m.LaunchYear, &m.Status,
-		&m.Chipset, &m.Display, &m.Battery, &m.MainCamera, &m.Variants, &m.SourceURL, &m.CheckedAt, &off, &unoff)
+		&m.Chipset, &m.Display, &m.Battery, &m.MainCamera, &m.Variants, &m.SourceURL, &m.CheckedAt, &off, &unoff,
+		&m.CategoryID, &m.CategorySlug, &m.CategoryName, &specsRaw)
 	if err != nil {
 		return nil, err
 	}
@@ -154,16 +263,24 @@ func scanModel(r interface{ Scan(...any) error }) (*Model, error) {
 		v := int(unoff.Int64)
 		m.Unofficial = &v
 	}
+	m.Specs = map[string]string{}
+	if len(specsRaw) > 0 {
+		_ = json.Unmarshal(specsRaw, &m.Specs)
+	}
 	return &m, nil
 }
 
 const modelCols = `m.id, m.brand_id, b.name, b.slug, m.name, m.slug, m.launch_year, m.status,
 	m.chipset, m.display, m.battery, m.main_camera, m.ram_storage_variants, m.source_url, m.checked_at,
 	(SELECT v.official_price_bdt FROM variants v WHERE v.model_id=m.id ORDER BY v.id LIMIT 1),
-	(SELECT v.unofficial_price_bdt FROM variants v WHERE v.model_id=m.id ORDER BY v.id LIMIT 1)`
+	(SELECT v.unofficial_price_bdt FROM variants v WHERE v.model_id=m.id ORDER BY v.id LIMIT 1),
+	m.category_id, c.slug, c.name, m.specs`
+
+// modelJoins is the FROM/JOIN fragment every modelCols query uses.
+const modelJoins = `FROM models m JOIN brands b ON b.id=m.brand_id JOIN categories c ON c.id=m.category_id`
 
 func (s *Store) ModelBySlug(slug string) (*Model, error) {
-	m, err := scanModel(s.DB.QueryRow(`SELECT `+modelCols+` FROM models m JOIN brands b ON b.id=m.brand_id WHERE m.slug=$1`, slug))
+	m, err := scanModel(s.DB.QueryRow(`SELECT `+modelCols+` `+modelJoins+` WHERE m.slug=$1`, slug))
 	if err != nil {
 		return nil, err
 	}
@@ -259,7 +376,7 @@ func (s *Store) ListModels(status, brandSlug, query string, maxPrice int, limit,
 	if err := s.DB.QueryRow(`SELECT count(*) FROM models m JOIN brands b ON b.id=m.brand_id ` + where).Scan(&total); err != nil {
 		return nil, 0, err
 	}
-	rows, err := s.DB.Query(`SELECT `+modelCols+` FROM models m JOIN brands b ON b.id=m.brand_id `+where+
+	rows, err := s.DB.Query(`SELECT `+modelCols+` `+modelJoins+` `+where+
 		` ORDER BY m.launch_year DESC, m.name LIMIT $1 OFFSET $2`, limit, offset)
 	if err != nil {
 		return nil, 0, err
@@ -305,6 +422,64 @@ func (s *Store) BrandBySlug(slug string) (*Brand, error) {
 	return &b, err
 }
 
+// ListCategories returns every active category with model counts,
+// in display order. Adding a category later is one INSERT row.
+func (s *Store) ListCategories() ([]Category, error) {
+	rows, err := s.DB.Query(`SELECT c.id, c.name, c.slug, c.plural_name, c.sort_order, c.active,
+		(SELECT count(*) FROM models m WHERE m.category_id=c.id),
+		(SELECT count(*) FROM models m WHERE m.category_id=c.id AND m.status='live')
+		FROM categories c WHERE c.active ORDER BY c.sort_order, c.name`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Category
+	for rows.Next() {
+		var c Category
+		if err := rows.Scan(&c.ID, &c.Name, &c.Slug, &c.PluralName, &c.SortOrder, &c.Active, &c.Count, &c.Live); err != nil {
+			return nil, err
+		}
+		out = append(out, c)
+	}
+	return out, rows.Err()
+}
+
+func (s *Store) CategoryBySlug(slug string) (*Category, error) {
+	var c Category
+	err := s.DB.QueryRow(`SELECT c.id, c.name, c.slug, c.plural_name, c.sort_order, c.active,
+		(SELECT count(*) FROM models m WHERE m.category_id=c.id),
+		(SELECT count(*) FROM models m WHERE m.category_id=c.id AND m.status='live')
+		FROM categories c WHERE c.slug=$1`, slug).Scan(&c.ID, &c.Name, &c.Slug, &c.PluralName, &c.SortOrder, &c.Active, &c.Count, &c.Live)
+	return &c, err
+}
+
+// ModelsByCategory lists live-or-any models of one category, newest first.
+// This is what powers /category/{slug} for every category, phones included.
+func (s *Store) ModelsByCategory(slug string, limit, offset int) ([]*Model, int, error) {
+	if limit <= 0 {
+		limit = 50
+	}
+	var total int
+	if err := s.DB.QueryRow(`SELECT count(*) FROM models m JOIN categories c ON c.id=m.category_id WHERE c.slug=$1`, slug).Scan(&total); err != nil {
+		return nil, 0, err
+	}
+	rows, err := s.DB.Query(`SELECT `+modelCols+` `+modelJoins+`
+		WHERE c.slug=$1 ORDER BY m.launch_year DESC, m.name LIMIT $2 OFFSET $3`, slug, limit, offset)
+	if err != nil {
+		return nil, 0, err
+	}
+	defer rows.Close()
+	var out []*Model
+	for rows.Next() {
+		m, err := scanModel(rows)
+		if err != nil {
+			return nil, 0, err
+		}
+		out = append(out, m)
+	}
+	return out, total, rows.Err()
+}
+
 func (s *Store) Guides() ([]Guide, error) {
 	rows, err := s.DB.Query(`SELECT id, slug, title, body, status, views FROM guides ORDER BY created_at DESC`)
 	if err != nil {
@@ -348,7 +523,7 @@ func (s *Store) Upcoming() ([]map[string]any, error) {
 }
 
 func (s *Store) StaleModels(limit int) ([]*Model, error) {
-	rows, err := s.DB.Query(`SELECT `+modelCols+` FROM models m JOIN brands b ON b.id=m.brand_id
+	rows, err := s.DB.Query(`SELECT `+modelCols+` `+modelJoins+`
 		WHERE m.status='live' AND (m.checked_at IS NULL OR m.checked_at < CURRENT_DATE - INTERVAL '7 days')
 		ORDER BY m.checked_at ASC NULLS FIRST LIMIT $1`, limit)
 	if err != nil {
@@ -368,7 +543,7 @@ func (s *Store) StaleModels(limit int) ([]*Model, error) {
 
 func (s *Store) PriceDrops(limit int) ([]*Model, error) {
 	// Latest price_history rows where the newest official/unofficial is lower than the previous one.
-	rows, err := s.DB.Query(`SELECT `+modelCols+` FROM models m JOIN brands b ON b.id=m.brand_id
+	rows, err := s.DB.Query(`SELECT `+modelCols+` `+modelJoins+`
 		WHERE m.status='live' ORDER BY m.updated_at DESC LIMIT $1`, limit)
 	if err != nil {
 		return nil, err

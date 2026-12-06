@@ -18,6 +18,17 @@
   </div>
 </section>
 
+{{if .Categories}}
+<section class="wrap section">
+  <div class="section-head">
+    <h2>Shop by category</h2>
+  </div>
+  <div class="chip-grid">
+    {{range .Categories}}<a class="chip-card" href="/category/{{.Slug}}"><strong>{{if .PluralName}}{{.PluralName}}{{else}}{{.Name}}{{end}}</strong><span>{{formatNum .Live}} live models</span></a>{{end}}
+  </div>
+</section>
+{{end}}
+
 <section class="wrap section">
   <div class="section-head">
     <h2>Browse by budget</h2>

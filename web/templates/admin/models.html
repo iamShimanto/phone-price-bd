@@ -33,12 +33,13 @@
 <div class="admin-panel">
   {{if .Data.Models}}
   <table class="admin-table">
-    <thead><tr><th>Model</th><th>Brand</th><th>Year</th><th>Status</th><th>Official</th><th>Unofficial</th><th>Last checked</th><th></th></tr></thead>
+    <thead><tr><th>Model</th><th>Brand</th><th>Category</th><th>Year</th><th>Status</th><th>Official</th><th>Unofficial</th><th>Last checked</th><th></th></tr></thead>
     <tbody>
       {{range .Data.Models}}
       <tr>
-        <td><a href="/phone/{{.Slug}}">{{.Name}}</a></td>
+        <td><a href="{{.CanonicalPath}}">{{.Name}}</a></td>
         <td>{{.Brand}}</td>
+        <td>{{if .CategoryName}}{{.CategoryName}}{{else}}—{{end}}</td>
         <td>{{if .LaunchYear}}{{.LaunchYear}}{{else}}—{{end}}</td>
         <td><span class="status-pill {{.Status}}">{{.Status}}</span></td>
         <td class="num">{{formatBDT .Official}}</td>
